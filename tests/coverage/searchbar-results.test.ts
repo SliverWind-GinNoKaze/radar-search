@@ -6,7 +6,7 @@ import type {SearchGroup} from '../../src/types.ts';
 const settle=async()=>{for(let i=0;i<30;i++)await Promise.resolve();};
 
 test('content previews build lazily, expand once, and activate the selected source hit',async()=>{
- const f=await searchbarFixture({defaultExpandContent:false});try{
+ const f=await searchbarFixture({typeFirst:false,defaultExpandContent:false});try{
   f.bar._input.value='needle';let opened=-1;const hits=extractContentMatches('first needle\nsecond needle',['needle']);
   const groups:SearchGroup[]=[{title:'内容匹配',items:[{label:'Note',path:'Docs/Note.md',icon:'file-text',hits,terms:['needle'],action:()=>opened=99,onMatch:hit=>opened=hits.indexOf(hit)}]}];
   f.bar._renderDropdown(groups);expect(f.bar._resultCategory).toBe('content');expect(f.bar._dropdownInner.querySelectorAll('.primecore-content-seq')).toHaveLength(0);
@@ -18,7 +18,7 @@ test('content previews build lazily, expand once, and activate the selected sour
 });
 
 test('tag groups expand and navigate document children without firing container actions',async()=>{
- const f=await searchbarFixture({searchTags:true,defaultExpandContent:false});try{
+ const f=await searchbarFixture({typeFirst:false,searchTags:true,defaultExpandContent:false});try{
   f.bar._input.value='#needle';let chosen=0;
   f.bar._renderDropdown([{title:'标签匹配',items:[{label:'#needle',action:()=>chosen=99,children:[{label:'Note',path:'Docs/Note.md',action:()=>chosen=1}]}]}]);
   const details=f.bar._dropdownInner.querySelector('details')!;expect(details.open).toBe(false);
@@ -28,7 +28,7 @@ test('tag groups expand and navigate document children without firing container 
 });
 
 test('element view flattens Markdown hits before pagination and source activation keeps exact hit',async()=>{
- const f=await searchbarFixture({searchMarkdown:true,defaultMarkdownResultMode:'elements'});try{
+ const f=await searchbarFixture({typeFirst:false,searchMarkdown:true,defaultMarkdownResultMode:'elements'});try{
   f.bar._input.value='needle';const hits=extractMarkdownMatches('# needle\n**needle**','needle');let opened=-1;
   f.bar._dropdownPageSize=1;f.bar._renderDropdown([{title:'Markdown 元素匹配',items:[{label:'Note',path:'Docs/Note.md',hits,action:()=>opened=99,onMatch:hit=>opened=hits.indexOf(hit)}]}]);
   expect(f.bar._itemEls).toHaveLength(1);expect(f.bar._dropdownInner.querySelector<HTMLInputElement>('[aria-label="页码"]')!.max).toBe('2');
@@ -38,7 +38,7 @@ test('element view flattens Markdown hits before pagination and source activatio
 });
 
 test('attachment badges, trailing actions and normal rows remain independently actionable',async()=>{
- const f=await searchbarFixture({searchNonMarkdown:true});try{
+ const f=await searchbarFixture({typeFirst:false,searchNonMarkdown:true});try{
   f.bar._input.value='image';let chosen=0,trailing=0;
   f.bar._renderDropdown([{title:'非 Markdown 文件',items:[{label:'image.png',path:'image.png',twoLine:true,icon:'image',iconTitle:'图片',sub:'folder',action:()=>chosen++,trailing:{icon:'copy',title:'复制',onClick:()=>trailing++}}]}]);
   expect(f.bar._dropdownInner.querySelector('.primecore-file-type')?.textContent).toBe('PNG');
@@ -50,7 +50,7 @@ test('attachment badges, trailing actions and normal rows remain independently a
 });
 
 test('obsolete tag-mode save never starts a search after a newer view replaces its control',async()=>{
- const f=await searchbarFixture({searchTags:true});try{
+ const f=await searchbarFixture({typeFirst:false,searchTags:true});try{
   f.bar._input.value='#needle';f.bar._renderDropdown([{title:'标签匹配',items:[{label:'#needle',action:()=>{}}]}]);
   const before=f.bar._lastQuery;let release!:()=>void;f.plugin.updateSetting=()=>new Promise<void>(resolve=>release=resolve);
   const select=f.bar._dropdownInner.querySelector<HTMLSelectElement>('[aria-label="标签结果显示方式"]')!;select.value='documents';select.dispatchEvent(new f.env.window.Event('change'));
@@ -60,7 +60,7 @@ test('obsolete tag-mode save never starts a search after a newer view replaces i
 });
 
 test('an old tag-mode failure cannot change a restored session setting',async()=>{
- const f=await searchbarFixture({searchTags:true});try{
+ const f=await searchbarFixture({typeFirst:false,searchTags:true});try{
   f.bar._input.value='#needle';f.bar._renderDropdown([{title:'标签匹配',items:[{label:'#needle',action:()=>{}}]}]);
   let reject!:(error:Error)=>void;f.plugin.updateSetting=()=>new Promise<void>((_resolve,fail)=>reject=fail);
   const select=f.bar._dropdownInner.querySelector<HTMLSelectElement>('[aria-label="标签结果显示方式"]')!;select.value='documents';select.dispatchEvent(new f.env.window.Event('change'));

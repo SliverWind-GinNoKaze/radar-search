@@ -118,7 +118,7 @@ _mkPagerBar(parent: HTMLElement, opts: PagerOptions): HTMLElement | null {
         }
 
 _renderDropdown(groups: SearchGroup[]): void {
-            if(this._mode==='ai'||this._mode==='global'&&this._preferredResultCategory==='ai'){this._showAiResults(this._input.value.trim());return;}
+            if(this._isAiSearch()){this._showAiResults(this._input.value.trim());return;}
             if(this._aiResults)this._clearAiResults();
             groups=partitionFileGroups(groups);
             this._lastGroups=groups;
@@ -132,6 +132,12 @@ _renderDropdown(groups: SearchGroup[]): void {
             this._lastGroups = groups;
             this._activeIdx=-1;
             this._prepBar('results');
+            if(this._isTypeSelectionPending()){
+                this._markdownFilterEl?.hide();this._attachmentFilterEditor?.el.hide();
+                this._dropdownInner.removeAttribute('role');
+                this._renderTypePicker();
+                this._syncContentExpandButton();this._showDropdown();return;
+            }
             if(this._resultCategory==='markdown'&&!this._markdownFilterEl){
                 this._markdownFilterEl=renderMarkdownFilters(this._dropdown,this.cfg.markdownElementTypes,values=>this._setMarkdownElements(values),error=>this._log('error','Markdown 元素筛选保存失败',error),(parent,label,activate)=>this._createChoiceMenu(parent,label,undefined,{hover:!!activate,activate}),()=>this.cfg.markdownElementTypes);
                 this._dropdown.insertBefore(this._markdownFilterEl,this._dropdownInner);

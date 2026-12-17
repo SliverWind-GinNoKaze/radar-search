@@ -4,7 +4,7 @@ import {RESULT_CATEGORIES} from '../../src/search/result-categories.ts';
 
 const settle=async()=>{for(let at=0;at<30;at++)await Promise.resolve();};
 test('shortcut actions select each enabled category, loop and activate/paginate real rendered rows',async()=>{
- const f=await searchbarFixture({searchNonMarkdown:true,searchMarkdown:true,searchTags:true,searchBookmarks:true,searchProperties:true,searchCommands:true,dropdownPageSize:1});try{
+ const f=await searchbarFixture({typeFirst:false,searchNonMarkdown:true,searchMarkdown:true,searchTags:true,searchBookmarks:true,searchProperties:true,searchCommands:true,dropdownPageSize:1});try{
   let opened=-1;f.bar._input.value='result';
   const groups=RESULT_CATEGORIES.filter(category=>category.titles.length&&category.id!=='ai').map(category=>({title:category.titles[0],items:Array.from({length:2},(_,i)=>({label:'result '+i,action:()=>{opened=i;}}))}));
   f.bar._renderDropdown(groups);
@@ -23,7 +23,7 @@ test('shortcut actions select each enabled category, loop and activate/paginate 
 });
 
 test('tool and presentation shortcuts use existing content, options, sort and filter behaviors',async()=>{
- const f=await searchbarFixture();try{
+ const f=await searchbarFixture({typeFirst:false});try{
   f.bar._input.value='needle';await f.bar._doSearch('needle');
   expect(f.bar._runShortcutAction('content.toggle')).toBe(true);expect(f.bar._contentHitControls.every(control=>!control.isExpanded())).toBe(true);
   expect(f.bar._runShortcutAction('content.toggle')).toBe(true);expect(f.bar._contentHitControls.every(control=>control.isExpanded())).toBe(true);
@@ -37,7 +37,7 @@ test('tool and presentation shortcuts use existing content, options, sort and fi
 });
 
 test('shortcut dispatch respects input/search scopes, modifiers, editable fields and open menus',async()=>{
- const f=await searchbarFixture({searchShortcuts:[{id:'next',action:'result.next',shortcut:'Ctrl+J',enabled:true,scope:'search',reverse:true},{id:'clear',action:'query.clear',shortcut:'Ctrl+K',enabled:true,scope:'input',reverse:false}]});try{
+ const f=await searchbarFixture({typeFirst:false,searchShortcuts:[{id:'next',action:'result.next',shortcut:'Ctrl+J',enabled:true,scope:'search',reverse:true},{id:'clear',action:'query.clear',shortcut:'Ctrl+K',enabled:true,scope:'input',reverse:false}]});try{
   f.bar._input.value='needle';await f.bar._doSearch('needle');f.bar._input.focus();await settle();
   const key=(value:string,options:KeyboardEventInit={})=>new f.env.window.KeyboardEvent('keydown',{key:value,ctrlKey:true,bubbles:true,cancelable:true,...options});
   const forward=key('j');f.bar._input.dispatchEvent(forward);expect(forward.defaultPrevented).toBe(true);expect(f.bar._activeIdx).toBe(0);
@@ -55,7 +55,7 @@ test('shortcut dispatch respects input/search scopes, modifiers, editable fields
 });
 
 test('idle and mode shortcuts reject unavailable state and change actual modes and record views',async()=>{
- const f=await searchbarFixture({recentFilesEnabled:true});try{
+ const f=await searchbarFixture({typeFirst:false,recentFilesEnabled:true});try{
   expect(f.bar._runShortcutAction('records.recent')).toBe(true);await settle();expect(f.bar._idleView).toBe('recent');
   expect(f.bar._runShortcutAction('records.history')).toBe(true);await settle();expect(f.bar._idleView).toBe('history');
   expect(f.bar._runShortcutAction('search.execute')).toBe(false);expect(f.bar._runShortcutAction('view.page')).toBe(false);expect(f.bar._runShortcutAction('content.toggle')).toBe(false);

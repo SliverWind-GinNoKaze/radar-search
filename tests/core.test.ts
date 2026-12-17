@@ -7,7 +7,10 @@ const {createSearchIndexEngine}=await import('../src/search/index-engine.ts');
 const {makeTouchHandler}=await import('../src/shared/touch.ts');
 const {withIndexIntegration}=await import('../src/search/index-integration.ts');
 const {normalizeSuggestions}=await import('../src/search/web-search.ts');
-const FakeBase = class {} as unknown as import('../src/ui/search-bar-host.ts').SearchBarCtor;
+const FakeBase = class {
+  _isAiSearch(){return false;}
+  _isTypeSelectionPending(){return false;}
+} as unknown as import('../src/ui/search-bar-host.ts').SearchBarCtor;
 
 test('vault and global searches include alias rows with and without the ready index', async () => {
   const {withVaultSearch} = await import('../src/search/vault-search.ts');

@@ -7,7 +7,7 @@ import {toText} from '../shared/text.ts';
 import {normalizeExtension} from '../history/recent-types.ts';
 export const DEFAULT_SETTINGS: SearchSettings = {
   searchShortcuts:structuredClone(DEFAULT_SEARCH_SHORTCUTS),
-  excludePaths: [], defaultMode: 'vault', placeholderType: 'unified', placeholder: '',
+  excludePaths: [], defaultMode: 'vault', typeFirst:true, placeholderType: 'unified', placeholder: '',
   placeholder_global: '', placeholder_vault: '', placeholder_web: '',placeholder_ai:'',
   browserTarget: 'external', historyRetentionMode: 'forever', historyRetentionDays: 30,
   sourceOrder:RESULT_CATEGORIES.map(category=>category.id),recentFileTypes:[],recentTypeFilter:[],warnUnknownFileType:true,fileTypeHandlers:{},tagResultMode:'tags',defaultMarkdownResultMode:'documents',attachmentFileTypes:[],

@@ -101,6 +101,8 @@ export interface SearchBarFields {
   _resultCategory: ResultCategory;
   _preferredResultCategory: ResultCategory;
   _resultCategoryChosen: boolean;
+  _isTypeSelectionPending(): boolean;
+  _renderTypePicker(): void;
   _resultToolView: 'results' | 'sort' | 'filter' | 'presetName';
   _toolReturnQuery: string;
   _toolReturnScroll: number;

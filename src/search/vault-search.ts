@@ -13,6 +13,8 @@ import {buildAliasItems} from './alias-items.ts';
 export const withVaultSearch = <T extends SearchBarCtor>(Base: T) => class extends Base {
 async _searchVault(q: string): Promise<void> {
             const ver = ++this._vaultSearchVer;
+            const only=this.cfg?.typeFirst?this._preferredResultCategory:null;
+            const names=!only||only==='files'||only==='nonMarkdown';
             try {
                 // 预设覆盖 excludePaths（判定抽到 _excludedPredicate，索引过滤共用同一份）
                 const baseExcluded=this._excludedPredicate();
@@ -44,9 +46,9 @@ async _searchVault(q: string): Promise<void> {
                 // Literal single-character queries must include suffixes, punctuation and emoji,
                 // beyond token-prefix matches. / 单字符按字面回退，包含词尾、标点与表情符号。
                 const shortLiteralQuery=!tagQuery.tags.length&&Array.from(tagQuery.text.trim()).length===1;
-                const engRes  = tagQuery.tags.length||shortLiteralQuery?null:this._indexQuery(q);
+                const engRes  = !names&&only!=='content'||tagQuery.tags.length||shortLiteralQuery?null:this._indexQuery(q);
                 const engRows = engRes ? engRes.results : null;
-                let nameRows  = engRows ? engRows.filter(r => r.isNameMatch).slice(0, 30) : null;
+                let nameRows  = !names?[]:engRows ? engRows.filter(r => r.isNameMatch).slice(0, 30) : null;
                 // 用户显式选了非「相关度」的排序时，仍按该排序重排引擎给出的候选集 —— 候选由引擎
                 // 决定（这是速度与精度的来源），但排序控件的 6 种语义不能被引擎路径悄悄吃掉。
                 // When the user picked one of the six legacy sort modes, re-sort the engine's
@@ -59,7 +61,7 @@ async _searchVault(q: string): Promise<void> {
                 }
 
                 let files: TFile[] = [];
-                if (!engRows) {
+                if (names&&!engRows) {
                     files = this._getSearchableFiles().filter(f=>!isExcluded(f.path)).filter(nameMatch);
                     if(this._vaultSortMode==='relevance') {
                         const ranked=files.map(file=>({file,score:filenameScore(file.basename,file.path,terms)}))
@@ -80,7 +82,7 @@ async _searchVault(q: string): Promise<void> {
                     action: () => this._openVaultResult(f.path, this._fileLabel(f))
                 }));
 
-                nameItems.push(...buildAliasItems(this, terms, _fuzzyFn, isExcluded));
+                if(names&&only!=='nonMarkdown')nameItems.push(...buildAliasItems(this, terms, _fuzzyFn, isExcluded));
 
                 if (this._isVaultStale(ver)) return;
 
@@ -89,14 +91,14 @@ async _searchVault(q: string): Promise<void> {
                 // ── 阶段 1.5：专项搜索（metadataCache，同步）──
                 const specialGroups: SearchGroup[] = [];
 
-                if(this._searchMarkdown) {
+                if(only?only==='markdown':this._searchMarkdown) {
                     const items=await this._buildMarkdownItems(q,isExcluded,()=>this._isVaultStale(ver));
                     if(this._isVaultStale(ver))return;
                     if(items.length)specialGroups.push({title:'Markdown 元素匹配',items});
                 }
 
                 // 标签与内容共享结果构建、分页和位置跳转。 / Share tag/content rows, pagination and navigation.
-                if (this._searchTags || q.trim().startsWith('#')) {
+                if (only?only==='tags':this._searchTags || q.trim().startsWith('#')) {
                     const tagItems = await this._buildTagItems(q, isExcluded, () => this._isVaultStale(ver));
                     if (this._isVaultStale(ver)) return;
                     if (tagItems.length) specialGroups.push({ title: '标签匹配', items: tagItems });
@@ -107,20 +109,20 @@ async _searchVault(q: string): Promise<void> {
                 // 外部链接匹配
 
                 // 书签匹配（共享实现，按书签类型打开）
-                if (this._searchBookmarks) {
+                if (only?only==='bookmarks':this._searchBookmarks) {
                     const bmItems = await this._buildBookmarkItems(terms, _fuzzyFn, isExcluded);
                     if (bmItems.length > 0) specialGroups.push({ title: "书签匹配", items: bmItems });
                 }
 
                 // 属性匹配（YAML frontmatter）：副标题显示命中的「键: 值」
-                if (this._searchProperties) {
+                if (only?only==='properties':this._searchProperties) {
                     const propItems = this._buildPropertyItems(q, terms, _fuzzyFn);
                     if (propItems.length > 0) specialGroups.push({ title: "属性匹配", items: propItems });
                 }
 
                 // 可见与隐藏命令统一排序，行=执行，行尾按钮=复制 ID。
                 // Rank visible and hidden commands together; rows execute, trailing buttons copy IDs.
-                if (this._searchCommands) {
+                if (only?only==='commands':this._searchCommands) {
                     const cmdItems = this._buildCommandItems(q, terms, _fuzzyFn);
                     if (cmdItems.length > 0) specialGroups.push({ title: "命令匹配", items: cmdItems });
                 }
@@ -131,7 +133,7 @@ async _searchVault(q: string): Promise<void> {
                     this._renderDropdown([{ title: "Vault 文件", items: nameItems }, ...specialGroups]);
                 }
 
-                if (!this._contentSearch) return;
+                if (only?only!=='content':!this._contentSearch) return;
 
                 // ── 阶段 2：内容搜索（异步追加）──
                 const maxResults = this._limitContentResults

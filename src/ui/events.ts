@@ -23,6 +23,7 @@ _executeSearch() {
             const q = this._input.value.trim();
             if (!q) return;
             clearTimer(this._debounceTimer);this._debounceTimer=null;
+            if(this._isTypeSelectionPending()){void this._doSearch(q);return;}
             if(this._isAiSearch()){
                 this._showAiResults(q);this._aiResults.submit();this._recordHistory();return;
             }

@@ -9,7 +9,7 @@ export interface WebSource {label:string;domain:string}
 export interface SearchPreset {name:string;mode:'白名单'|'黑名单';excludeFolders:string[];icon?:string}
 export interface IndexSettings {enabled:boolean;content:boolean;bigrams:boolean;pinyin:boolean;debug:boolean}
 export interface SearchSettings {
-  excludePaths:string[];defaultMode:SearchMode;placeholderType:'unified'|'custom';placeholder:string;
+  excludePaths:string[];defaultMode:SearchMode;typeFirst:boolean;placeholderType:'unified'|'custom';placeholder:string;
   placeholder_global:string;placeholder_vault:string;placeholder_web:string;placeholder_ai:string;
   browserTarget:'external'|'internal'|'internal-window';historyRetentionMode:'forever'|'custom'|'disabled';historyRetentionDays:number;
   recentFilesEnabled:boolean;recentFilesDays:number;recentFilesLimit:number;newTabSearch:boolean;
@@ -72,7 +72,7 @@ export interface PersistenceHost {
 
 export type ResultCategory = 'files'|'nonMarkdown'|'markdown'|'content'|'tags'|'wikiLinks'|'mdLinks'|'bookmarks'|'properties'|'commands'|'web'|'ai';
 export interface PathFilter {mode:SearchPreset['mode'];paths:string[]}
-export interface SearchSession { temporaryFileTypes?:boolean;markdownResultMode?:MarkdownResultMode;temporaryOptions?:boolean;query:string; mode:SearchMode; category:ResultCategory; settings:SearchSettings; temporaryFilter?:PathFilter;quickExcludedPaths?:string[] }
+export interface SearchSession { temporaryFileTypes?:boolean;markdownResultMode?:MarkdownResultMode;temporaryOptions?:boolean;query:string; mode:SearchMode; category:ResultCategory; categoryChosen?:boolean; settings:SearchSettings; temporaryFilter?:PathFilter;quickExcludedPaths?:string[] }
 export interface SearchMountOptions { presentation?:'floating'|'page'; session?:SearchSession; restoreKey?:string }
 export interface ContentMatch {
   text:string; start:number; end:number; match:string; before:string; after:string;

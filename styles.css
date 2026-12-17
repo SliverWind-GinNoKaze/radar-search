@@ -156,6 +156,23 @@ button.primecore-search-options { border-radius: 100px; width: auto; max-width: 
 }
 .primecore-results-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--size-4-4); min-height: 180px; padding: var(--size-4-6) var(--size-4-4); color: var(--text-muted); text-align: center; }
 .primecore-results-empty-icon { display: flex; color: var(--text-faint); }
+/* Four square tiles per row, with the icon above the label. / 每行四个正方形磁贴，图标在上标签在下。 */
+.primecore-type-picker {container:primecore-type-picker / inline-size;padding:16px;}
+.primecore-type-picker-title {margin:0 0 4px;font-size:var(--font-ui-medium);text-align:center;}
+.primecore-type-picker-hint {margin:0 0 16px;color:var(--text-muted);font-size:var(--font-ui-small);text-align:center;}
+.primecore-type-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;inline-size:100%;max-inline-size:560px;margin-inline:auto;}
+button.primecore-type-tile {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;inline-size:100%;block-size:auto;min-inline-size:0;min-block-size:0;aspect-ratio:1;box-sizing:border-box;padding:8px;border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-secondary);box-shadow:none;color:var(--text-normal);white-space:normal;cursor:pointer;}
+button.primecore-type-tile:hover {background:var(--background-modifier-hover);border-color:var(--interactive-accent);}
+button.primecore-type-tile:focus-visible {outline:2px solid var(--interactive-accent);outline-offset:2px;}
+.primecore-type-tile-icon {display:flex;align-items:center;justify-content:center;color:var(--text-accent);flex:none;}
+.primecore-type-tile-icon svg {inline-size:56px;block-size:56px;}
+.primecore-type-tile-label {font-size:1rem;font-weight:500;line-height:1.2;text-align:center;overflow-wrap:anywhere;}
+@container primecore-type-picker (max-width:360px) {
+  .primecore-type-grid {gap:8px;}
+  button.primecore-type-tile {gap:2px;padding:3px;}
+  .primecore-type-tile-icon svg {inline-size:28px;block-size:28px;}
+  .primecore-type-tile-label {font-size:.75rem;line-height:1.1;}
+}
 .primecore-result-tabs .primecore-result-tab:disabled { color: var(--text-faint); opacity: 0.45; cursor: default; border-bottom-color: transparent; }
 .primecore-search-page { display: flex; flex-direction: column; gap: 12px; }
 .primecore-search-page > :first-child { flex-shrink: 0; }

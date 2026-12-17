@@ -1,6 +1,6 @@
 export const LABELS = {
   searchShortcuts:'自定义快捷键',
-  vaultOptions:'搜索选项',excludePaths:'排除路径',defaultMode:'默认搜索模式',placeholderType:'占位文本模式',placeholder:'统一占位文本',
+  vaultOptions:'搜索选项',excludePaths:'排除路径',defaultMode:'默认搜索模式',typeFirst:'先选搜索类型',placeholderType:'占位文本模式',placeholder:'统一占位文本',
   placeholder_global:'全局搜索占位文本',placeholder_vault:'Vault 搜索占位文本',placeholder_web:'互联网搜索占位文本',placeholder_ai:'AI 搜索占位文本',
   browserTarget:'浏览器打开位置',historyRetentionMode:'历史显示范围',historyRetentionDays:'历史显示天数',
   recentFilesEnabled:'记录最近打开的内容',recentFilesDays:'最近打开保留天数',recentFilesLimit:'最近打开条数上限',defaultRecordView:'默认记录视图',newTabSearch:'新标签页 Radar Search 入口',searchMarkdown:'搜索 Markdown 元素',
@@ -20,7 +20,7 @@ export const VAULT_OPTION_KEYS = [
   'searchMarkdown','markdownElementTypes','defaultMarkdownResultMode','searchNonMarkdown','attachmentFileTypes','searchBookmarks','searchTags','tagResultMode','searchCommands','searchProperties','defaultPreset'
 ];
 export const SETTINGS_GROUPS: [string,string[]][] = [
-  ['搜索栏',['defaultMode','placeholderType','placeholder','placeholder_global','placeholder_vault','placeholder_web','placeholder_ai','searchSheetBreakpoint']],
+  ['搜索栏',['defaultMode','typeFirst','placeholderType','placeholder','placeholder_global','placeholder_vault','placeholder_web','placeholder_ai','searchSheetBreakpoint']],
   ['搜索快捷键',['searchShortcuts']],
   ['Vault 搜索',['vaultOptions','dropdownPageSize','excludePaths','searchPresets']],
   ['互联网搜索',['browserTarget','engines','activeEngineIds','webSources']],
@@ -38,6 +38,7 @@ export const DESCRIPTIONS = {
   defaultMarkdownResultMode:'按文档分组，或独立列出每个元素并在下方注明来源。也可在元素筛选栏右侧菜单中设置默认值。',
   attachmentFileTypes:'添加后缀生成标签，点击切换选中；多个选中后缀取并集。无标签时不限后缀，标签全部未选中时不显示附件。删除须开启删除模式。',
   defaultExpandContent:'默认开启。控制匹配内容与关联文档的初始展开状态；当前查询仍可手动展开或收起。',
+  typeFirst:'输入或修改关键词时不执行搜索；选择文件、内容、标签等类型后，只搜索该类型。适用于 Vault 与全局模式。',
   vaultOptions:'集中设置正文、专项搜索、结果数量、排序和默认预设；修改后自动保存。',
   placeholder:'统一占位文本模式下显示；留空使用默认提示。',
   placeholder_global:'按模式设置时显示；留空使用默认提示。',

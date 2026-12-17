@@ -71,6 +71,10 @@ async _buildExternalLinkItems(terms: string[], fuzzy: FuzzyFn | null, isExcluded
         }
 _getSearchableFiles(): TFile[] {
             try {
+                if(this.cfg.typeFirst){
+                    if(this._preferredResultCategory==='nonMarkdown')return this.app.vault.getFiles().filter(file=>file.extension.toLowerCase()!=='md'&&matchesAttachmentTypes(file.path,this.cfg.attachmentFileTypes||[]));
+                    return this.app.vault.getMarkdownFiles();
+                }
                 return this._searchNonMarkdown ? this.app.vault.getFiles().filter(file=>file.extension.toLowerCase()==='md'||matchesAttachmentTypes(file.path,this.cfg.attachmentFileTypes||[])) : this.app.vault.getMarkdownFiles();
             } catch (e) {
                 this._log("error", "[SearchBar] _getSearchableFiles 失败:", e);

@@ -372,6 +372,18 @@ _onInput(value: string) {
             this._activeIdx=-1;
             clearTimer(this._debounceTimer);
             const q = value.trim();
+            if(this.cfg.typeFirst&&(this._mode==='vault'||this._mode==='global')){
+                // Each edit requires a fresh choice; cancel work before presenting types.
+                // 每次编辑都重新等待类型选择，展示选项前先取消旧查询。
+                this._resultCategoryChosen=false;
+                for(const controller of this._abortCtrls)controller.abort();
+                this._abortCtrls=[];
+                this._aiResults?.cancel();
+                this._resultToolView='results';this._groupPages.clear();
+                this._debounceTimer=null;
+                this._renderDropdown([]);
+                return;
+            }
             if(this._mode==='ai'||this._mode==='global'&&this._preferredResultCategory==='ai'){
                 void this._doSearch(q,true);return;
             }
@@ -394,19 +406,35 @@ _onInput(value: string) {
 
 _doSearch(q: string, keepCategory = false): Promise<void> {
             ++this._historyVer;
+            if(this._isTypeSelectionPending()){
+                // Gate Enter, focus restoration and settings refresh without starting a search.
+                // 统一拦住回车、聚焦恢复和设置刷新，不启动任何搜索来源。
+                ++this._vaultSearchVer;++this._webSearchVer;
+                this._aiResults?.cancel();
+                this._renderDropdown([]);
+                return Promise.resolve();
+            }
             const ai=this._mode==='ai'||this._mode==='global'&&this._preferredResultCategory==='ai';
             if(this._lastQuery!==q){
                 this._contentAllExpanded=this.cfg?.defaultExpandContent??true;this._markdownExpanded=this._contentAllExpanded;
                 // A new query starts from the pinned top-bar category; empty results still
                 // fall through to the next enabled category. / 新查询从顶栏第一个（默认）类别开始，
                 // 没有结果时仍自动跳到下一个可用类别。
-                if(!keepCategory&&!ai){this._resultCategoryChosen=false;this._preferredResultCategory=this.cfg.sourceOrder[0]??'files';}
+                if(!keepCategory&&!ai&&!(this.cfg.typeFirst&&this._resultCategoryChosen)){this._resultCategoryChosen=false;this._preferredResultCategory=this.cfg.sourceOrder[0]??'files';}
             }
+            ++this._vaultSearchVer;
             this._lastQuery=q;
             this._historyQuery=q;
             this._lastInputValue=this._input.value;
             if(ai||this._mode==='global'&&this._preferredResultCategory==='ai'){this._showAiResults(q);return Promise.resolve();}
             if(this._aiResults)this._clearAiResults();
+            if(this._mode==='global'&&this.cfg.typeFirst){
+                if(this._preferredResultCategory!=='web')return this._searchVault(q);
+                const version=this._vaultSearchVer,engines=this._resolveWebEngines();
+                if(!engines.length)this._renderDropdown([]);
+                else this._buildWebGroups(q,engines,()=>this._isVaultStale(version),groups=>this._renderDropdown(groups));
+                return Promise.resolve();
+            }
             if (this._mode === "vault")  return this._searchVault(q);
             if (this._mode === "web")    return this._searchWeb(q);
             return this._searchGlobal(q);

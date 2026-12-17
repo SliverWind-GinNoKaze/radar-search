@@ -11,6 +11,7 @@ import {markdownElementGroups} from '../search/markdown-result-items.ts';
 import {clearTimer} from '../shared/timers.ts';
 import {localDateKey} from '../history/date-range.ts';
 import {AI_ICON_ID} from '../shared/plugin-icon.ts';
+import {IconRenderer} from '../shared/icons.ts';
 
 const SESSION_FIELDS={_searchMarkdown:'searchMarkdown',_contentSearch:'vaultContentSearch',_searchTags:'searchTags',_searchWikiLinks:'searchWikiLinks',
   _searchMdLinks:'searchMdLinks',_searchBookmarks:'searchBookmarks',_searchProperties:'searchProperties',_searchCommands:'searchCommands',
@@ -18,27 +19,47 @@ const SESSION_FIELDS={_searchMarkdown:'searchMarkdown',_contentSearch:'vaultCont
   _limitContentResults:'limitContentResults',_vaultSortMode:'vaultSortMode',_activeEngineId:'activeEngineId',_activeEngineIds:'activeEngineIds'} as const;
 
 export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => class extends Base {
+  _isTypeSelectionPending():boolean {
+    return !!this.cfg.typeFirst&&(this._mode==='vault'||this._mode==='global')&&!this._resultCategoryChosen;
+  }
+  _renderTypePicker():void {
+    const picker=this._dropdownInner.createDiv({cls:'primecore-type-picker'});
+    picker.createEl('h3',{cls:'primecore-type-picker-title',text:'先选搜索类型'});
+    picker.createEl('p',{cls:'primecore-type-picker-hint',text:'请选择搜索类型，选择后才开始搜索',attr:{role:'status'}});
+    const grid=picker.createDiv({cls:'primecore-type-grid',attr:{role:'group','aria-label':'搜索类型'}});
+    // Keep the eight vault categories in the user's order; Web/AI keep their mode entries.
+    // 八个库内类别沿用用户排序，互联网与 AI 保留各自的模式入口。
+    for(const id of this.cfg.sourceOrder){
+      const type=RESULT_CATEGORIES.find(category=>category.id===id);
+      if(!type||type.id==='web'||type.id==='ai')continue;
+      const button=grid.createEl('button',{cls:'primecore-type-tile',attr:{type:'button','data-search-type':type.id,'aria-label':'搜索'+type.label}});
+      IconRenderer.setIcon(button.createSpan({cls:'primecore-type-tile-icon',attr:{'aria-hidden':'true'}}),type.icon);
+      button.createSpan({cls:'primecore-type-tile-label',text:type.label});
+      // The listener belongs to this transient button and is collected with its DOM.
+      // 监听器仅属于当前临时按钮，随节点一起回收，不累积组件级清理闭包。
+      button.addEventListener('click',event=>{event.stopPropagation();this._selectResultCategory(type.id);});
+    }
+  }
   _selectResultCategory(category:ResultCategory):void {
-    const wasAi=this._isAiSearch(),query=this._input.value.trim();
+    const query=this._input.value.trim();
     this._resultCategory=category;this._preferredResultCategory=category;this._resultCategoryChosen=true;this._activeIdx=-1;
-    if(wasAi&&category!=='ai'){
-      // AI may have a newer query than the cached local groups. Never relabel old hits.
-      // AI 中可能已经修改查询词，切回本地类别时不能拿旧结果冒充新查询。
-      this._clearAiResults();this._lastGroups=[];this._dropdownInner.empty();
-      this._dropdownInner.createDiv({cls:'primecore-results-empty',text:'正在搜索…',attr:{role:'status'}});
+    clearTimer(this._debounceTimer);this._debounceTimer=null;
+    if(!this.cfg.typeFirst&&category!=="web"&&query&&(!this._lastQuery||query===this._lastQuery)&&filterResultGroups(this._lastGroups||[],category).some(g=>g.items.length)){this._renderDropdown(this._lastGroups);return;}
+    const leavingAi=!!this._aiResults;
+    this._clearAiResults();this._lastGroups=[];
+    if(!query){
+      if(category==="ai"){void this._doSearch(query,true);return;}
+      if(leavingAi)void this._showHistory(localDateKey());
       this._renderResultCategories();
-      if(query)void this._doSearch(query,true);
-      else void this._showHistory(localDateKey());
+      this._input.focus();
       return;
     }
-    if(category==='ai'){void this._doSearch(query,true);return;}
-    this._renderDropdown(this._lastGroups||[]);
-    if(this._mode==='global'&&category==='web'&&query)void this._doSearch(query,true);
+    void this._doSearch(query,true);
   }
   getSearchSession():SearchSession {
     const settings=structuredClone(this.cfg);
     for(const [field,key] of Object.entries(SESSION_FIELDS))Reflect.set(settings,key,structuredClone((this as unknown as Record<string, unknown>)[field]));
-    return {temporaryFileTypes:this._temporaryFileTypes,markdownResultMode:this._markdownResultMode,...(this._temporarySearchOptions?{temporaryOptions:true}:{}),query:this._input?.value.trim()||'',mode:this._mode,category:this._resultCategory,quickExcludedPaths:[...this._quickExcludedPaths||[]],temporaryFilter:this._temporaryFilter?structuredClone(this._temporaryFilter):undefined,settings};
+    return {temporaryFileTypes:this._temporaryFileTypes,markdownResultMode:this._markdownResultMode,...(this._temporarySearchOptions?{temporaryOptions:true}:{}),query:this._input?.value.trim()||'',mode:this._mode,category:this._resultCategory,categoryChosen:this._resultCategoryChosen,quickExcludedPaths:[...this._quickExcludedPaths||[]],temporaryFilter:this._temporaryFilter?structuredClone(this._temporaryFilter):undefined,settings};
   }
   async applySearchSession(session:SearchSession) {
     ++this._historyVer;++this._vaultSearchVer;++this._webSearchVer;
@@ -55,7 +76,7 @@ export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => clas
     this._input.value=session.query;this._syncClearBtn();
     this._selectMode(session.mode,false);
     const category=session.category==='wikiLinks'||session.category==='mdLinks'?'markdown':session.category;
-    this._resultCategory=category;this._preferredResultCategory=category;this._resultCategoryChosen=true;
+    this._resultCategory=category;this._preferredResultCategory=category;this._resultCategoryChosen=session.categoryChosen??true;
     if(session.query)await this._doSearch(session.query);
   }
   _syncSearchAction() {
@@ -121,7 +142,7 @@ export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => clas
     this._markdownFilterTimer=this._later(()=>{
       this._markdownFilterTimer=null;this._groupPages.clear();
       const query=this._input?.value.trim();
-      if(query&&this._searchMarkdown&&this._mode!=='web'&&this._resultToolView==='results')void this._doSearch(query);
+      if(query&&(this._searchMarkdown||this._resultCategory==='markdown')&&this._mode!=='web'&&this._resultToolView==='results')void this._doSearch(query);
     },2000);
   }
   _syncMarkdownResultMenu():void {
@@ -166,12 +187,14 @@ export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => clas
   }
   _renderResultCategories() {
     const el:HTMLElement=this._barLeft;if(!el)return;
-    this._temporaryControl?.setCssStyles({display:!this._input.value.trim()&&this._mode!=='web'&&this._mode!=='ai'?'inline-flex':'none'});
+    const picking=this._isTypeSelectionPending()||this.cfg.typeFirst&&(this._mode==='vault'||this._mode==='global')&&!this._input.value.trim();
+    const focusedSearch=this.cfg.typeFirst&&this._mode!=='web'&&this._mode!=='ai';
+    this._temporaryControl?.setCssStyles({display:!picking&&!this._input.value.trim()&&this._mode!=='web'&&this._mode!=='ai'?'inline-flex':'none'});
     this._temporaryControl?.setAttribute('aria-busy',String(!!this._sourceModeSaving));
     const ordered=this.cfg.sourceOrder.map(id=>RESULT_CATEGORIES.find(category=>category.id===id)).filter(Boolean);
     const categories=ordered.filter(category=>this._mode==='ai'?category.id==='ai':this._mode==='web'?category.id==='web':category.id==='ai'?this._mode==='global':category.id!=='web'||this._mode==='global'&&this.cfg.engines.some(engine=>engine.enabled));
-    const idleNow=this._resultKind==='history'||!this._input.value.trim();
-    if(idleNow&&el.dataset.context==='idle'&&el.dataset.mode===this._mode&&this._sourceMenu){
+    const idleNow=picking||this._resultKind==='history'||!this._input.value.trim();
+    if(!picking&&idleNow&&el.dataset.context==='idle'&&el.dataset.mode===this._mode&&this._sourceMenu){
       const choices=categories.map(category=>{
         const option=sourceOption(category.id);return {id:category.id,label:category.label,icon:category.icon,checked:option?this[option.field]:true,disabled:!option||this._sourceModeSaving,keepOpen:true,onSelect:()=>{if(option)void this._setSourceEnabled(option.key,!this[option.field]);}};
       });
@@ -185,7 +208,7 @@ export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => clas
     el.dataset.context=idleNow?'idle':'results';el.dataset.mode=this._mode;
     const previousScroll=el.scrollLeft;
     const previousFocus=el.contains(el.ownerDocument.activeElement)?el.ownerDocument.activeElement?.getAttribute('data-category'):null;
-    const idle=this._resultKind==='history'||!this._input.value.trim();
+    const idle=picking||this._resultKind==='history'||!this._input.value.trim();
     el.empty();el.addClass('primecore-result-tabs');el.toggleClass('is-source-configuration',idle);
     el.setAttribute('role',idle?'group':'tablist');el.setAttribute('aria-label',idle?'搜索来源':'搜索结果分类');
     // The caption only explains a multi-category bar; Web/AI own a single category.
@@ -195,29 +218,31 @@ export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => clas
       // 搜索类别所属顶栏的静态说明；第一个类别由图钉标记为默认。
       const caption=el.createDiv({cls:'primecore-filter-caption primecore-source-caption'});
       this._setIcon(caption.createSpan({cls:'primecore-filter-caption-icon'}),'list-filter',14);
-      caption.createSpan({cls:'primecore-filter-caption-label',text:'设置搜索类别'});
-      const hint='拖动调整搜索类别顺序，第一个是默认值；点击开启关闭';
+      caption.createSpan({cls:'primecore-filter-caption-label',text:picking?'先选搜索类型':'设置搜索类别'});
+      const hint=picking?'点击选择搜索类型，拖动调整默认顺序':'拖动调整搜索类别顺序，第一个是默认值；点击开启关闭';
       caption.setAttribute('aria-label',hint);caption.setAttribute('title',hint);
       this._listen(caption,'mouseenter',()=>showElementHint(caption));
     }
     const groups=this._lastGroups||[];
     const countGroups=this._markdownResultMode==='elements'?groups.map(group=>group.title==='Markdown 元素匹配'?markdownElementGroups([group])[0]:group):groups;
     const states=resultCategoryStates(this.getSearchSession().settings,this._mode,this._input.value.trim(),countGroups,this._preferredResultCategory||this._resultCategory);
-    if(!idle)this._resultCategory=states.find(category=>category.selected)?.id||this._resultCategory;
+    if(focusedSearch)this._resultCategory=this._resultCategoryChosen?this._preferredResultCategory:categories[0]?.id??'files';
+    else if(!idle)this._resultCategory=states.find(category=>category.selected)?.id||this._resultCategory;
     if(this._temporaryInput){this._temporaryInput.checked=!!this._temporarySearchOptions;this._temporaryInput.disabled=!!this._sourceSaving;}
     this._temporaryTrack?.toggleClass('is-enabled',!!this._temporarySearchOptions);
     const menuChoices:MenuChoice[]=[];
     const aiContext=this._isAiSearch();
     for(const [categoryIndex,category] of categories.entries()){
       const option=sourceOption(category.id);
-      const enabled=option?this[option.field]:true;
-      const state=states.find(value=>value.id===category.id);
-      const count=state?.count||0;
+      const enabled=picking?this._resultCategoryChosen&&category.id===this._resultCategory:option?this[option.field]:true;
+
+      const count=filterResultGroups(countGroups,category.id).reduce((sum,g)=>sum+g.items.length,0);
       const selected=!idle&&(category.id===this._resultCategory||this._mode==='web'||this._mode==='ai');
-      const disabled=!!this._sourceModeSaving||!idle&&(!enabled||!aiContext&&!!state?.disabled);
-      const title=idle?(option?`${enabled?'关闭':'开启'}${category.label}${this._temporarySearchOptions?'（临时）':'（自动保存）'}`:category.id==='files'?'文件名搜索始终开启':'互联网来源请在搜索选项中配置'):aiContext?category.label:`${category.label}，${count} 项结果`;
-      menuChoices.push({id:category.id,label:category.label,icon:category.icon,checked:idle?enabled:undefined,disabled:disabled||idle&&!option,keepOpen:idle,pin:idle&&categoryIndex===0,onSelect:()=>{
-        if(idle&&option)void this._setSourceEnabled(option.key,!this[option.field]);
+      const disabled=!!this._sourceModeSaving;
+      const showCount=!idle&&!aiContext&&(!focusedSearch||selected);
+      const title=picking||!idle&&!showCount?'搜索'+category.label:idle?(option?`${enabled?'关闭':'开启'}${category.label}${this._temporarySearchOptions?'（临时）':'（自动保存）'}`:category.id==='files'?'文件名搜索始终开启':'互联网来源请在搜索选项中配置'):aiContext?category.label:`${category.label}，${count} 项结果`;
+      menuChoices.push({id:category.id,label:category.label,icon:category.icon,checked:idle?enabled:undefined,disabled:disabled||idle&&!picking&&!option,keepOpen:idle&&!picking,pin:idle&&categoryIndex===0,onSelect:()=>{
+        if(idle&&!picking&&option)void this._setSourceEnabled(option.key,!this[option.field]);
         else this._selectResultCategory(category.id);
       }});
       const button=el.createEl('button',{cls:'primecore-result-tab',attr:{type:'button','data-category':category.id,'data-enabled':String(enabled),title,'aria-label':title}});
@@ -235,14 +260,14 @@ export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => clas
       if(tabEngine)applyEngineFavicon(tabIcon,tabEngine,14,()=>this._setIcon(tabIcon,category.icon,14));
       else this._setIcon(tabIcon,category.icon,14);
       button.createSpan({cls:'primecore-result-tab-label',text:category.label});
-      if(!idle&&!aiContext)button.createSpan({cls:'primecore-result-tab-count',text:String(count)});
+      if(showCount)button.createSpan({cls:'primecore-result-tab-count',text:String(count)});
       button.dataset.baseTitle=title;
       this._listen(button,'mouseenter',()=>showElementHint(button));
       this._listen(button,'focus',()=>showElementHint(button));
       this._listen(button,'mousedown',event=>event.stopPropagation());
       this._listen(button,'click',event=>{
         event.stopPropagation();if(button.disabled)return;
-        if(idle){
+        if(idle&&!picking){
           if(!option)return;
           const focused=el.ownerDocument.activeElement===button;
           void this._setSourceEnabled(option.key,!this[option.field]).then(()=>{if(focused)Array.from(el.querySelectorAll<HTMLButtonElement>('button')).find(control=>control.dataset.category===category.id)?.focus();});
@@ -260,7 +285,7 @@ export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => clas
       });
     }
     const menuParent=el.createDiv({cls:idle?'primecore-source-menu-slot':'primecore-category-menu-slot'});
-    const menu=this._createChoiceMenu(menuParent,idle?'定制搜索种类':categories.find(category=>category.id===this._resultCategory)?.label||'搜索种类',(from,to)=>this._reorderSources(from,to));
+    const menu=this._createChoiceMenu(menuParent,picking?'先选搜索类型':idle?'定制搜索种类':categories.find(category=>category.id===this._resultCategory)?.label||'搜索种类',(from,to)=>this._reorderSources(from,to));
     menu.setChoices(menuChoices);if(idle)this._sourceMenu=menu;else this._categoryMenu=menu;
     el.scrollLeft=previousScroll;
     this._syncCategoryPin();

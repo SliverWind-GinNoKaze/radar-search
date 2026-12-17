@@ -30,7 +30,8 @@ _indexQuery(q: string): IndexSearchResponse | null {
             if (!eng || eng.state !== "ready") return null;
             try {
                 const isExcluded = this._excludedPredicate();
-                const acceptPath=(path:string)=>(this._searchNonMarkdown||/\.md$/i.test(path))&&(/\.md$/i.test(path)||matchesAttachmentTypes(path,this.cfg.attachmentFileTypes||[]))&&!isExcluded(path);
+                const only=this.cfg.typeFirst?this._preferredResultCategory:null;
+                const acceptPath=(path:string)=>only==='nonMarkdown'?!/\.md$/i.test(path)&&matchesAttachmentTypes(path,this.cfg.attachmentFileTypes||[])&&!isExcluded(path):(!only||/\.md$/i.test(path))&&(this._searchNonMarkdown||/\.md$/i.test(path))&&(/\.md$/i.test(path)||matchesAttachmentTypes(path,this.cfg.attachmentFileTypes||[]))&&!isExcluded(path);
                 const res = eng.search(q, { limit: 80,acceptPath });
                 if (!res || !res.ready) return null;
                 const results = res.results.filter(r=>acceptPath(r.path));

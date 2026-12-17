@@ -269,6 +269,8 @@ _prepBar(kind: 'results' | 'history'): void {
                 if((!isHistory||this._idleView!=='recent')&&this._recentMenu){this.removeChild(this._recentMenu);this._recentMenu=null;}
 
                 this._resultKind=kind;this._syncResultTools(isHistory);
+                const picking=!isHistory&&this._isTypeSelectionPending();
+                el.parentElement?.setCssStyles({display:picking?'none':'flex'});
                 // 右区按钮显隐：清除历史只在历史视图；在 Obsidian 打开只在结果视图（历史视图里没有查询词）
                 if (this._clearHistoryBtn) this._clearHistoryBtn.setCssStyles({display: "none"});
                 if (this._cornerBtnEl) this._cornerBtnEl.setCssStyles({display: isHistory || this.presentation==='page' ? "none" : "flex"});
