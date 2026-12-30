@@ -9,7 +9,7 @@ import { clearTimer, setTimer } from '../shared/timers.ts';
 import {bindTouchLabels} from './touch-labels.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withEvents = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withEvents = (Base: SearchBarCtor) => class extends Base {
 _clearSearchInput() {
             this._input.value='';
             this._onInput('');

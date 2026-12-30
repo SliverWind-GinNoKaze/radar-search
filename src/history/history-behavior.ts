@@ -29,7 +29,7 @@ function renderDefaultRadio(element:HTMLElement,id:'recent'|'history',selected:b
 }
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withHistory = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withHistory = (Base: SearchBarCtor) => class extends Base {
 _openHistoryTarget(record:SearchHistoryRecord):void {
             let target=record.target;
             // Old records only stored labels: use an exact, unambiguous file/command match.
@@ -143,15 +143,15 @@ _setDefaultRecordView(view:'recent'|'history'):void {
         }
 
 /** Shared date navigation for both record views. / 两种记录视图共用日期导航。 */
-_mkRecordDateNav(opts:RecordDateNavOptions):HTMLElement {
-            const dateNavEl=createDiv({cls:'primecore-record-date-controls'});
+_mkRecordDateNav(opts:RecordDateNavOptions):DocumentFragment {
+            const dateNavEl=createFragment();
             const prevDateBtn=this._mkNavBtn('chevron-left');
             const nextDateBtn=this._mkNavBtn('chevron-right');
             prevDateBtn.setAttribute('aria-label','前一天');
             nextDateBtn.setAttribute('aria-label','后一天');
             let onlyTodayEl:HTMLElement|null=null;
             if(opts.onlyToday){
-                onlyTodayEl=dateNavEl.createSpan({cls:'primecore-date-only-today'});
+                onlyTodayEl=createSpan({cls:'primecore-date-only-today'});
                 this._setIcon(onlyTodayEl.createSpan({cls:'primecore-date-only-today-icon',attr:{'aria-hidden':'true'}}),'clock-3',12);
                 onlyTodayEl.createSpan({text:'仅今天'});
             }
@@ -227,12 +227,12 @@ _mkRecordDateNav(opts:RecordDateNavOptions):HTMLElement {
             this._listen(nextDateBtn,'click',(e)=>{e.preventDefault();if(!nextDateBtn.disabled)_goToDate(_stepDate(dateInput.value,1));});
             this._listen(dateInput,'change',()=>_goToDate(dateInput.value));
 
-            dateNavEl.appendChild(showAllWrapper);
-            const dateGroup=dateNavEl.createDiv({cls:'primecore-record-date-inputs'});
+            const dateGroup=createDiv({cls:'primecore-record-date-inputs'});
             dateGroup.appendChild(prevDateBtn);
             if(onlyTodayEl)dateGroup.appendChild(onlyTodayEl);
             dateGroup.appendChild(dateInput);
             dateGroup.appendChild(nextDateBtn);
+            dateNavEl.append(showAllWrapper,dateGroup);
             return dateNavEl;
         }
 

@@ -1,3 +1,12 @@
+# 2.3.1
+
+- 记录栏沿用现有网格布局，宽屏并排显示，窄屏日期控件换行。保留筛选栏的主题背景回退和公式预览的横向滚动。
+- 搜索栏各行为统一使用无参构造签名，移除显式 `any`，审查范围扩展到类型声明和包清单。
+- 更新开发依赖锁文件，修复 cross-spawn、fast-uri、minimatch 和 semver 的审计告警。构建改用锁定版本的 esbuild，Obsidian 继续由宿主提供。
+- 英文使用说明移到首页，[简体中文指南](https://github.com/SliverWind-GinNoKaze/radar-search/blob/2.3.1/docs/README.zh-CN.md)保留完整内容。修正各语言版本的下载和反馈链接。
+
+需要 Obsidian 1.7.2 或更高版本。更新时替换 `main.js`、`manifest.json` 和 `styles.css` 后重载插件，保留原有设置和历史。
+
 # 2.3.0
 
 - 同步 RadarSearch.zip 附带的源码补丁；新增搜索栏设置“先选搜索类型”，默认开启。

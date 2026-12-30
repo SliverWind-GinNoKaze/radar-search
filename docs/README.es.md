@@ -2,7 +2,7 @@
 
 **Busca notas, texto, etiquetas, comandos y contenido web desde un solo lugar en Obsidian.**
 
-[简体中文](../README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
+[简体中文](README.zh-CN.md) · [English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
 Abre una búsqueda flotante para una consulta rápida, conserva una página de búsqueda mientras exploras o inserta una barra en tu nota de inicio. No requiere Dataview ni plugins de iconos. Actualmente, los controles del plugin aparecen en chino; esta guía explica las etiquetas principales.
 
@@ -18,7 +18,7 @@ Abre una búsqueda flotante para una consulta rápida, conserva una página de b
 
 Requiere **Obsidian 1.7.2 o posterior**.
 
-1. Descarga `main.js`, `manifest.json` y `styles.css` desde la [última versión](https://github.com/lmce72/radar-search/releases/latest).
+1. Descarga `main.js`, `manifest.json` y `styles.css` desde la [última versión](https://github.com/SliverWind-GinNoKaze/radar-search/releases/latest).
 2. Colócalos en `plugins/primecore-search/` dentro de la carpeta de configuración de tu bóveda; normalmente, `.obsidian/plugins/primecore-search/`.
 3. Activa **Radar Search** en Ajustes → Plugins de la comunidad.
 
@@ -68,7 +68,7 @@ No hay telemetría ni lectura de archivos fuera de la bóveda. **Los modos globa
 
 ## Ayuda
 
-Si faltan resultados, revisa los orígenes activados, la categoría, los preajustes y los filtros temporales. Para problemas visuales, compara con el tema predeterminado. Informa en [Issues](https://github.com/lmce72/radar-search/issues) indicando versiones del plugin y Obsidian, dispositivo, tema, pasos y una captura sin datos privados.
+Si faltan resultados, revisa los orígenes activados, la categoría, los preajustes y los filtros temporales. Para problemas visuales, compara con el tema predeterminado. Informa en [Issues](https://github.com/SliverWind-GinNoKaze/radar-search/issues) indicando versiones del plugin y Obsidian, dispositivo, tema, pasos y una captura sin datos privados.
 
 ## Desarrollo y contribuciones
 

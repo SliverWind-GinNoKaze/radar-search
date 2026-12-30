@@ -5,7 +5,7 @@ import type {TFile} from 'obsidian';
 import {Platform} from 'obsidian';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withNavigation = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withNavigation = (Base: SearchBarCtor) => class extends Base {
 _openElementLink(target:string,external:boolean,sourcePath:string):void {
             if(/^[a-z][a-z0-9+.-]*:/i.test(target)&&!external){this._notify('不支持的链接协议');return;}
             if(external){

@@ -79,7 +79,7 @@ export function renderRecentFilters(bar:SearchBarHost,date:string):void {
   }));
 }
 
-export const withRecentFilters=<T extends import('./search-bar-host.ts').SearchBarCtor>(Base:T)=>class extends Base {
+export const withRecentFilters=(Base: import('./search-bar-host.ts').SearchBarCtor)=>class extends Base {
   _renderRecentFilters(date:string):void {renderRecentFilters(this,date);}
   _openRecentFile(file:import('obsidian').TFile):void {openRecentFile(this.plugin,file);}
 };

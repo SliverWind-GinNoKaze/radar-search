@@ -5,7 +5,7 @@ import {PILL_ICON_SIZE} from '../shared/constants.ts';
 import {applyEngineFavicon} from '../shared/engine-icon.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withInteractions = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withInteractions = (Base: SearchBarCtor) => class extends Base {
 _mkTrailingBtn(itemEl: HTMLElement, item: SearchItem): HTMLButtonElement {
             const btn = itemEl.createEl("button");
             btn.setCssStyles({

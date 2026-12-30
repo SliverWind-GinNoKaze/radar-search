@@ -47,7 +47,9 @@ test('all-history loading cancels queued days when the user starts a new search'
 test('date navigation rejects empty and out-of-range native input values',async()=>{
  const f=await searchbarFixture();try{
   const selected:string[]=[];const nav=f.bar._mkRecordDateNav({date:'2026-11-27',minDate:'2026-11-25',today:'2026-11-28',showAll:false,onToggleShowAll:()=>{},onSelectDate:date=>selected.push(date)});
-  f.container.appendChild(nav);const input=nav.querySelector<HTMLInputElement>('input[type=date]')!;
+  f.container.appendChild(nav);
+  expect(f.container.querySelector(':scope > .primecore-record-show-all + .primecore-record-date-inputs')).toBeTruthy();
+  const input=f.container.querySelector<HTMLInputElement>('input[type=date]')!;
   for(const value of ['', '2026-11-30','2026-11-24']){input.value=value;input.dispatchEvent(new f.env.window.Event('change'));}
   expect(selected).toEqual([]);expect(input.value).toBe('2026-11-27');input.value='2026-11-26';input.dispatchEvent(new f.env.window.Event('change'));expect(selected).toEqual(['2026-11-26']);
  }finally{await f.cleanup();}
@@ -106,9 +108,10 @@ test('date navigation enforces boundaries and read-only all-days or today-only v
  const f=await searchbarFixture();try{
   const selected:string[]=[];let toggles=0;
   const nav=f.bar._mkRecordDateNav({date:'2026-11-27',minDate:'2026-11-26',today:'2026-11-28',showAll:false,onToggleShowAll:()=>toggles++,onSelectDate:date=>selected.push(date)});f.container.appendChild(nav);
-  const prev=nav.querySelector<HTMLButtonElement>('[aria-label="前一天"]')!,next=nav.querySelector<HTMLButtonElement>('[aria-label="后一天"]')!;
+  expect(f.container.querySelector(':scope > .primecore-record-show-all + .primecore-record-date-inputs')).toBeTruthy();
+  const prev=f.container.querySelector<HTMLButtonElement>('[aria-label="前一天"]')!,next=f.container.querySelector<HTMLButtonElement>('[aria-label="后一天"]')!;
   prev.click();expect(prev.disabled).toBe(true);next.click();next.click();expect(next.disabled).toBe(true);expect(selected).toEqual(['2026-11-26','2026-11-27','2026-11-28']);
-  const all=nav.querySelector<HTMLInputElement>('input[type=checkbox]')!;all.checked=true;all.dispatchEvent(new f.env.window.Event('change'));expect(toggles).toBe(1);expect(nav.querySelector<HTMLInputElement>('input[type=date]')!.readOnly).toBe(true);
+  const all=f.container.querySelector<HTMLInputElement>('input[type=checkbox]')!;all.checked=true;all.dispatchEvent(new f.env.window.Event('change'));expect(toggles).toBe(1);expect(f.container.querySelector<HTMLInputElement>('input[type=date]')!.readOnly).toBe(true);
   const today=f.bar._mkRecordDateNav({date:'2026-11-28',minDate:null,today:'2026-11-28',showAll:false,onlyToday:true,onToggleShowAll:()=>toggles++,onSelectDate:()=>{throw Error('locked');}});
   expect(today.querySelector<HTMLInputElement>('input[type=checkbox]')!.disabled).toBe(true);expect(today.textContent).toContain('仅今天');
  }finally{await f.cleanup();}

@@ -9,7 +9,7 @@ import { makeTouchHandler } from '../shared/touch.ts';
 import {positionBottomSheet} from './floating-geometry.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withLayout = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withLayout = (Base: SearchBarCtor) => class extends Base {
 _createRichPreview():RichPreview {return this.addChild(new RichPreview(this.app,error=>this._log('error','Markdown 预览失败',error),(target,external,path)=>this._openElementLink(target,external,path)));}
 _createChoiceMenu(parent:HTMLElement,label:string,reorder?:(from:string,to:string)=>void,interaction?:ChoiceMenuInteraction):ChoiceMenu {const menu=this.addChild(new ChoiceMenu(parent,label,this._popupRoots,reorder,interaction));this._choiceMenus.add(menu);menu.register(()=>this._choiceMenus.delete(menu));return menu;}
 _setIcon(el: HTMLElement, name: string, size = 16): void { el.empty(); IconRenderer.setIcon(el, name, size); }

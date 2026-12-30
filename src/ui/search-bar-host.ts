@@ -15,11 +15,9 @@ import type { TimerId } from '../shared/timers.ts';
 import type { makeTouchHandler, TouchEndEvent } from '../shared/touch.ts';
 import type { ActionButton, ActionToolbar } from '../settings/controls.ts';
 import type { StringListEditor } from '../settings/editors.ts';
-import type { MixinConstructor } from '../../types/mixin.d.ts';
 import type {SpecialSearchKey} from '../search/special-search-options.ts';
 import type {RecordDateNavOptions} from '../history/history-behavior.ts';
 
-export type Constructor<T = object> = MixinConstructor<T>;
 export type FuzzyFn = (text: string) => { score: number; matches: unknown[] } | null;
 export type TouchHandler = ReturnType<typeof makeTouchHandler>;
 
@@ -242,7 +240,7 @@ export interface SearchBarHost extends Component, SearchBarFields {
   _syncAiOptionsSection():void;
   _effectiveDefaultRecordView():'recent'|'history';
   _setDefaultRecordView(view:'recent'|'history'):void;
-  _mkRecordDateNav(options:RecordDateNavOptions):HTMLElement;
+  _mkRecordDateNav(options:RecordDateNavOptions):DocumentFragment;
   _bindClearRecordBtn(visible:boolean,label:string,action:()=>void|Promise<void>):void;
   render(): Promise<void>;
   getSearchSession(): SearchSession;
@@ -441,4 +439,4 @@ export interface SearchBarHost extends Component, SearchBarFields {
   _bindEvents(): void;
 }
 
-export type SearchBarCtor = Constructor<SearchBarHost>;
+export type SearchBarCtor = new () => SearchBarHost;

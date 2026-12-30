@@ -10,7 +10,7 @@ import {filenameScore} from './proximity.ts';
 import {buildAliasItems} from './alias-items.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withVaultSearch = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withVaultSearch = (Base: SearchBarCtor) => class extends Base {
 async _searchVault(q: string): Promise<void> {
             const ver = ++this._vaultSearchVer;
             const only=this.cfg?.typeFirst?this._preferredResultCategory:null;

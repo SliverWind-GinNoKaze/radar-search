@@ -8,7 +8,7 @@ import {SORT_OPTIONS} from '../search/sort.ts';
 import type {PathFilter,SortMode} from '../types.ts';
 import {localDateKey} from '../history/date-range.ts';
 
-export const withResultTools = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withResultTools = (Base: SearchBarCtor) => class extends Base {
   _buildResultTools(parent:HTMLElement) {
     this._resultToolsEl=parent.createDiv({cls:'primecore-result-tools'});
     this._sortButton=new ActionButton(this._resultToolsEl,{icon:'arrow-down-up',label:'排序',onClick:event=>{event.stopPropagation();this._openSortView();}});

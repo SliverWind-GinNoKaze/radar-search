@@ -14,7 +14,7 @@ import {rankCommandCandidates} from './command-matches.ts';
 import {matchingTagEntries,tagQueryTerms,extractTagMatches,type TagEntry} from './tag-matches.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withMetadataSearch = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withMetadataSearch = (Base: SearchBarCtor) => class extends Base {
 async _buildMarkdownItems(query:string,isExcluded:(path:string)=>boolean,isStale:()=>boolean):Promise<SearchItem[]> {
             const parsed=splitTagQuery(query);
             const files=this.app.vault.getMarkdownFiles().filter(file=>!isExcluded(file.path)&&hasQueryTags(matchingTagEntries(this.app.metadataCache.getFileCache(file),[]).map(tag=>tag.value),parsed.tags));

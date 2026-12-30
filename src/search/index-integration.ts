@@ -11,7 +11,7 @@ import type {SearchEngineApi} from './index-engine.ts';
 import {matchesAttachmentTypes} from './attachment-types.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withIndexIntegration = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withIndexIntegration = (Base: SearchBarCtor) => class extends Base {
 _indexEngine() {
             const eng = this.plugin.indexEngine;
             if (!eng) return null;

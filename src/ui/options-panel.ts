@@ -5,7 +5,7 @@ import {PILL_ICON_SIZE} from '../shared/constants.ts';
 import {bindButtonActivation} from '../shared/button-activation.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withPanel = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withPanel = (Base: SearchBarCtor) => class extends Base {
 _buildScopeMenu() {
             const document = this.container.ownerDocument;
 

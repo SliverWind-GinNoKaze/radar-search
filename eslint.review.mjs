@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 export default [
   ...obsidianmd.configs.recommended,
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'types/**/*.d.ts'],
     languageOptions: {parser: tseslint.parser, parserOptions: {projectService: true, tsconfigRootDir: import.meta.dirname}},
     rules: {
       'obsidianmd/no-static-styles-assignment': 'error',

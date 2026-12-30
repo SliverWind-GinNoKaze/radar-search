@@ -10,7 +10,7 @@ import {renderResultDetails} from './result-row.ts';
 const tagModeVersions=new WeakMap<object,number>();
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withResults = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withResults = (Base: SearchBarCtor) => class extends Base {
 _mkPagerBar(parent: HTMLElement, opts: PagerOptions): HTMLElement | null {
             try {
                 const o = opts;

@@ -18,7 +18,7 @@ const SESSION_FIELDS={_searchMarkdown:'searchMarkdown',_contentSearch:'vaultCont
   _searchNonMarkdown:'searchNonMarkdown',_extendedContext:'extendedContext',_selectedPreset:'defaultPreset',
   _limitContentResults:'limitContentResults',_vaultSortMode:'vaultSortMode',_activeEngineId:'activeEngineId',_activeEngineIds:'activeEngineIds'} as const;
 
-export const withResultPresentation = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withResultPresentation = (Base: SearchBarCtor) => class extends Base {
   _isTypeSelectionPending():boolean {
     return !!this.cfg.typeFirst&&(this._mode==='vault'||this._mode==='global')&&!this._resultCategoryChosen;
   }

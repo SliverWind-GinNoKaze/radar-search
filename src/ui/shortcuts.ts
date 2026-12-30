@@ -5,7 +5,7 @@ import type {SearchBarCtor} from './search-bar-host.ts';
 
 /** Bindings select actions; UI methods remain the single implementation of each feature.
  * 绑定仅分发动作，功能仍由现有界面方法实现，不另写一套搜索行为。 */
-export const withShortcuts=<T extends SearchBarCtor>(Base:T)=>class extends Base {
+export const withShortcuts=(Base: SearchBarCtor)=>class extends Base {
   _dispatchShortcut(event:KeyboardEvent):boolean {
     if(event.defaultPrevented||event.isComposing||this._disposed||this._cleanedUp)return false;
     const active=this.container.ownerDocument.activeElement;

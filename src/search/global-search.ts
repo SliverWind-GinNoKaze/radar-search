@@ -10,7 +10,7 @@ import {filenameScore} from './proximity.ts';
 import {buildAliasItems} from './alias-items.ts';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withGlobalSearch = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withGlobalSearch = (Base: SearchBarCtor) => class extends Base {
 async _searchGlobal(q: string): Promise<void> {
             const ver = ++this._vaultSearchVer;
             // Vault 侧分组随阶段推进刷新；web 建议词到达时并入同一份下拉（Vault 分组在前）

@@ -4,7 +4,7 @@ import type {ContentMatch,SearchItem} from '../types.ts';
 import type {TFile} from 'obsidian';
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withSnippets = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withSnippets = (Base: SearchBarCtor) => class extends Base {
 _buildMatchItem(file:TFile,terms:string[],hits:ContentMatch[],score?:number):SearchItem {
             // 内容和标签共用列表、分页与定位入口。 / Content and tags share rows, pagination and navigation.
             const open=(hit:ContentMatch)=>{void this._openMatchResult(file.path,file.basename,hit);};

@@ -50,7 +50,7 @@ export function activeWebEngine(bar:{_activeEngineIds:string[]|null;cfg:{engines
 }
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withWebOptions = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withWebOptions = (Base: SearchBarCtor) => class extends Base {
 _activeWebEngine(){return activeWebEngine(this);}
 /** Select the web result category in global mode; existing handlers trigger the search. */
 _activateWebCategory():void {

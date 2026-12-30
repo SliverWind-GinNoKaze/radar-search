@@ -2,7 +2,7 @@
 
 **Obsidian의 노트, 본문, 태그, 명령어와 웹을 한곳에서 검색하세요.**
 
-[简体中文](../README.md) · [English](README.en.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
+[简体中文](README.zh-CN.md) · [English](../README.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md)
 
 빠른 조회에는 떠 있는 검색창을, 오래 살펴볼 때는 검색 페이지를 사용하세요. 대시보드 노트에 검색창을 넣을 수도 있습니다. Dataview나 아이콘 플러그인이 필요하지 않습니다. 현재 플러그인의 화면 문구는 중국어로 표시됩니다.
 
@@ -18,7 +18,7 @@
 
 **Obsidian 1.7.2 이상**이 필요합니다.
 
-1. [최신 릴리스](https://github.com/lmce72/radar-search/releases/latest)에서 `main.js`, `manifest.json`, `styles.css`를 받습니다.
+1. [최신 릴리스](https://github.com/SliverWind-GinNoKaze/radar-search/releases/latest)에서 `main.js`, `manifest.json`, `styles.css`를 받습니다.
 2. 보관함 설정 폴더의 `plugins/primecore-search/`에 넣습니다. 기본 경로는 `.obsidian/plugins/primecore-search/`입니다.
 3. 설정 → 커뮤니티 플러그인에서 **Radar Search**를 켭니다.
 
@@ -68,7 +68,7 @@
 
 ## 문제 해결
 
-결과가 없으면 검색 대상, 선택 범주, 프리셋 및 임시 필터를 확인하세요. 표시 문제가 있으면 기본 테마와 비교하고 [Issues](https://github.com/lmce72/radar-search/issues)에 플러그인/Obsidian 버전, 기기, 테마, 재현 절차를 남겨 주세요. 스크린샷과 로그에서 개인정보를 지워 주세요.
+결과가 없으면 검색 대상, 선택 범주, 프리셋 및 임시 필터를 확인하세요. 표시 문제가 있으면 기본 테마와 비교하고 [Issues](https://github.com/SliverWind-GinNoKaze/radar-search/issues)에 플러그인/Obsidian 버전, 기기, 테마, 재현 절차를 남겨 주세요. 스크린샷과 로그에서 개인정보를 지워 주세요.
 
 ## 개발 및 기여
 

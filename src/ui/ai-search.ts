@@ -3,7 +3,7 @@ import type {SearchBarCtor} from './search-bar-host.ts';
 
 /** Reuse the search shell for AI, with no additional modal or search input.
  * AI 沿用搜索框与结果区域，不创建额外弹窗和输入框。 */
-export const withAiSearch=<T extends SearchBarCtor>(Base:T)=>class extends Base {
+export const withAiSearch=(Base: SearchBarCtor)=>class extends Base {
   _isAiSearch():boolean {return this._mode==='ai'||this._mode==='global'&&!this._isTypeSelectionPending()&&this._preferredResultCategory==='ai';}
   _clearAiResults():void {if(this._aiResults){this.removeChild(this._aiResults);this._aiResults=null;}}
   /** The global options panel's AI tab selects AI as the result category.

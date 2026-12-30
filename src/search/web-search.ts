@@ -13,7 +13,7 @@ export function normalizeSuggestions(value:unknown):string[] {
 }
 
 // One cohesive behavior; shared state belongs to SearchBarComponent.
-export const withWebSearch = <T extends SearchBarCtor>(Base: T) => class extends Base {
+export const withWebSearch = (Base: SearchBarCtor) => class extends Base {
 _resolveWebEngines(): SearchEngine[] {
             const allEnabled = (this.cfg.engines || []).filter(e => e.enabled);
             return this._activeEngineIds!==null

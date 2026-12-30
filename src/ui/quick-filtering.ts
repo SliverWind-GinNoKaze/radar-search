@@ -3,7 +3,7 @@ import type {SearchBarCtor} from './search-bar-host.ts';
 import {QuickExclusionMenu} from './quick-exclusion-menu.ts';
 import {toggleExclusion,type ExclusionTarget} from '../search/quick-exclusions.ts';
 /** All entry points share one filter editor. / 所有入口共用同一过滤器。 */
-export const withQuickFiltering = <T extends SearchBarCtor>(Base:T)=>class extends Base {
+export const withQuickFiltering = (Base: SearchBarCtor)=>class extends Base {
   _addQuickFilterButton(parent:HTMLElement,path?:string) {
     const button=new ActionButton(parent,{icon:'list-filter',label:'多级排除'});
     button.onClick(event=>{event.stopPropagation();this._openQuickExclusions(button.buttonEl,path);});

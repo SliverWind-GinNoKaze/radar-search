@@ -83,7 +83,7 @@ export class AttachmentFilterEditor extends Component {
   }
 }
 
-export const withAttachmentFilters=<T extends SearchBarCtor>(Base:T)=>class extends Base {
+export const withAttachmentFilters=(Base: SearchBarCtor)=>class extends Base {
   _buildAttachmentFilters():void {
     this._attachmentFilterEditor=this.addChild(new AttachmentFilterEditor(this._dropdown,{
       getTypes:()=>this.cfg.attachmentFileTypes,save:types=>this._setAttachmentTypes(types),notify:message=>this._notify(message),
