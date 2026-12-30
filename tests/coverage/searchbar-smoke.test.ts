@@ -13,7 +13,7 @@ test('page presentation keeps query results inline while child controls change',
  const f=await searchbarFixture({typeFirst:false},'page');try{
   f.bar._input.value='needle';await f.bar._doSearch('needle');
   expect(f.container.contains(f.bar._dropdown)).toBe(true);expect(f.bar._dropdown.hasClass('primecore-results-inline')).toBe(true);
-  f.bar._hideDropdown();expect(f.bar._dropdown.style.display).toBe('flex');
+  f.bar._hideDropdown();expect(f.bar._dropdown.style.display).not.toBe('none');
   f.bar._openSortView();f.bar._returnToResults();expect(f.bar._resultToolView).toBe('results');expect(f.bar._lastGroups.some(group=>group.items.length)).toBe(true);
   expect(f.errors).toEqual([]);
  }finally{await f.cleanup();}

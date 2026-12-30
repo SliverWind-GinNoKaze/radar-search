@@ -166,14 +166,6 @@ constructor(plugin:RadarSearchPlugin, container:HTMLElement, options:SearchMount
         }
   get internalApp(): import('./search-bar-host.ts').InternalApp { return this.app as unknown as import('./search-bar-host.ts').InternalApp; }
   _log(level: 'log' | 'warn' | 'error', ...args: unknown[]) { this.plugin.report(level, ...args); }
-  _setSearchButtonBackground(button: HTMLElement, hovering = false) {
-    if(button===this._goBtn&&button.hasClass('primecore-ai-search-submit'))return;
-    button.setCssStyles({background: hovering ? 'var(--background-secondary)' : 'var(--background-primary)'});
-  }
-  _syncInputBorder() {
-    const focused = this.container.ownerDocument.activeElement === this._input;
-    this._input.setCssStyles({borderColor: focused ? 'var(--interactive-accent)' : 'var(--background-modifier-border)'});
-  }
   _listen(target: EventTarget, event: string, handler: EventListenerOrEventListenerObject, options?: AddEventListenerOptions) {
             const document = this.container.ownerDocument;
             const window = document.defaultView;

@@ -14,30 +14,17 @@ export class FloatingSearch extends Component {
   constructor(plugin:RadarSearchPlugin) {
     super();
     this.plugin = plugin;
-    this.document = plugin.app.workspace.getMostRecentLeaf()?.view.containerEl.ownerDocument || document;
+    this.document = plugin.app.workspace.getMostRecentLeaf()?.view.containerEl.ownerDocument || activeDocument;
   }
 
   async open() {
     this.backdropEl = this.document.body.createDiv({ cls: 'modal-container mod-dim primecore-floating-search-backdrop' });
     this.backdropEl.setAttribute('aria-hidden', 'true');
-    this.backdropEl.setCssStyles({
-      position: 'fixed',
-      inset: '0',
-      zIndex: '8999',
-      touchAction: 'none'
-    });
     // Reuse the command palette's backdrop CSS, including theme overrides.
     // 复用命令面板遮罩样式，包含主题对颜色、透明度和模糊效果的覆盖。
     this.backdropBackgroundEl = this.backdropEl.createDiv({ cls: 'modal-bg' });
-    this.backdropBackgroundEl.setCssStyles({opacity: '0.85'});
+    this.backdropBackgroundEl.addClass('primecore-backdrop-bg');
     this.contentEl = this.document.body.createDiv({ cls: 'primecore-floating-search' });
-    this.contentEl.setCssStyles({
-      position: 'fixed',
-      top: '30%',
-      left: '15%',
-      width: '70%',
-      zIndex: '9000'
-    });
     // While this overlay is open, host modals and notices must render above it.
     // 浮层打开期间，宿主弹窗与通知必须显示在它上方。
     this.document.body.addClass('primecore-floating-open');
@@ -74,8 +61,8 @@ export class FloatingSearch extends Component {
     }, true);
     this.registerDomEvent(this.document, 'pointerdown', event => {
       if(isDirectorySuggestion(event.target))return;
-      const target = event.target instanceof Node ? event.target : null;
-      if (!target) return;
+      const target = event.target as Node | null;
+      if (!target?.instanceOf(this.document.defaultView.Node)) return;
       const component = this.plugin.components.get(this.contentEl)?.component;
       if (!this.contentEl.contains(target) && !(component&&ownsSearchTarget(component,target))) this.close();
     });

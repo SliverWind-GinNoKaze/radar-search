@@ -51,6 +51,8 @@ export function createDOM(){
  for(const key of ['window','document','Node','Element','HTMLElement','HTMLInputElement','HTMLButtonElement','HTMLSelectElement','SVGElement','SVGSVGElement','Event','CustomEvent','MouseEvent','KeyboardEvent','PointerEvent','TouchEvent','MutationObserver','ResizeObserver','DOMRect','DocumentFragment','Text'] as const){
   const value=key==='window'?win:key==='document'?doc:Reflect.get(win,key);if(value!==undefined)expose(key,value);
  }
+ expose('activeDocument',doc);
+ expose('activeWindow',win);
  expose('createDiv',(opts?:Options|string)=>options(doc.createElement('div'),opts));
  expose('createSpan',(opts?:Options|string)=>options(doc.createElement('span'),opts));
  expose('createEl',(tag:string,opts?:Options|string)=>options(doc.createElement(tag),opts));

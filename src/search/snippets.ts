@@ -62,14 +62,7 @@ _highlightText(container: HTMLElement, text: string, terms?: string[]): void {
             let cursor = 0;
             for (const { start, end } of merged) {
                 if (start > cursor) container.appendText(text.slice(cursor, start));
-                const mark = container.createSpan({ text: text.slice(start, end) });
-                mark.setCssStyles({
-                    background: "var(--primecore-match-background)",
-                    color: "var(--primecore-match-color)",
-                    borderRadius: "2px",
-                    padding: "0 1px",
-                    fontWeight: "600"
-                });
+                container.createSpan({ text: text.slice(start, end), cls: 'primecore-match-text' });
                 cursor = end;
             }
             if (cursor < text.length) container.appendText(text.slice(cursor));

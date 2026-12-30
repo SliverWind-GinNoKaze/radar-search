@@ -1247,7 +1247,7 @@ za zai zan zang zao ze zei zen zeng zha zhai zhan zhang zhao zhe zhei zhen zheng
                 const file = this._adapter.fileFor ? this._adapter.fileFor(p) : null;
                 if (!file||this._excludedPath(p)) { this.removePaths([p]); continue; }
                 if(this._indexesBody(file)&&(file.stat?.size||0)>32*1024*1024){this._degrade(new Error('Index input exceeds full-text read budget'));return;}
-                let text = "", meta: IndexMetadata | null = null;
+                let text = "", meta: IndexMetadata | null;
                 try { if(this._indexesBody(file))text = await this._adapter.readText(p); } catch (e) {
                     this._warn(`增量读取失败 ${p}:`, e);
                     if(token===this._buildToken&&this._pathVersions.get(p)===version&&this._adapter.fileFor(p))this.queueReindex([p]);

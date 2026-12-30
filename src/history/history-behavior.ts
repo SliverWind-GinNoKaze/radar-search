@@ -156,11 +156,7 @@ _mkRecordDateNav(opts:RecordDateNavOptions):DocumentFragment {
                 onlyTodayEl.createSpan({text:'仅今天'});
             }
             const dateInput=createEl('input',{type:'date'});
-            dateInput.setCssStyles({
-                fontSize:'12px',border:'1px solid var(--background-modifier-border)',borderRadius:'5px',
-                padding:'2px 4px',background:'var(--background-secondary)',color:'var(--text-normal)',
-                outline:'none',width:'120px',textAlign:'center',cursor:'pointer'
-            });
+            dateInput.addClass('primecore-record-date');
             dateInput.value=opts.date;
             dateInput.max=opts.today;
             if(opts.minDate)dateInput.min=opts.minDate;
@@ -169,10 +165,10 @@ _mkRecordDateNav(opts:RecordDateNavOptions):DocumentFragment {
             const locked=()=>opts.onlyToday===true||showAll;
 
             const showAllWrapper=createDiv({cls:'primecore-record-show-all'});
+            showAllWrapper.toggleClass('is-locked',!!opts.onlyToday);
             const showAllLabel=showAllWrapper.createSpan({text:'显示所有'});
-            showAllLabel.setCssStyles({fontSize:'11px',color:'var(--text-muted)',userSelect:'none',whiteSpace:'nowrap'});
+            showAllLabel.addClass('primecore-record-toggle-label');
             const showAllToggle=showAllWrapper.createEl('label',{cls:locked()?'checkbox-container is-enabled':'checkbox-container'});
-            showAllToggle.setCssStyles({cursor:opts.onlyToday?'default':'pointer',flexShrink:'0',margin:'0',...(opts.onlyToday?{opacity:'0.5'}:{})});
             const showAllCheckbox=showAllToggle.createEl('input',{type:'checkbox'});
             showAllCheckbox.checked=locked();
             showAllCheckbox.disabled=opts.onlyToday===true;
@@ -189,7 +185,6 @@ _mkRecordDateNav(opts:RecordDateNavOptions):DocumentFragment {
             const showAllToggleHandler=this._makeTouchHandler(_toggleShowAll);
             this._listen(showAllToggle,'touchstart',showAllToggleHandler.onTouchStart,{passive:true});
             this._listen(showAllToggle,'touchend',showAllToggleHandler.onTouchEnd);
-            showAllLabel.setCssStyles({cursor:opts.onlyToday?'default':'pointer'});
             const showAllLabelHandler=this._makeTouchHandler(_toggleShowAll);
             this._listen(showAllLabel,'touchstart',showAllLabelHandler.onTouchStart,{passive:true});
             this._listen(showAllLabel,'touchend',showAllLabelHandler.onTouchEnd);
@@ -198,15 +193,11 @@ _mkRecordDateNav(opts:RecordDateNavOptions):DocumentFragment {
             const _updateDateNavState=(d:string)=>{
                 if(locked()){
                     prevDateBtn.disabled=true;nextDateBtn.disabled=true;
-                    prevDateBtn.setCssStyles({opacity:'0.3',cursor:'default'});
-                    nextDateBtn.setCssStyles({opacity:'0.3',cursor:'default'});
-                    dateInput.readOnly=true;dateInput.setCssStyles({cursor:'default',opacity:'0.5'});
+                    dateInput.readOnly=true;
                 } else {
                     prevDateBtn.disabled=opts.minDate?d<=opts.minDate:false;
                     nextDateBtn.disabled=d>=opts.today;
-                    prevDateBtn.setCssStyles({opacity:prevDateBtn.disabled?'0.3':'1',cursor:prevDateBtn.disabled?'default':'pointer'});
-                    nextDateBtn.setCssStyles({opacity:nextDateBtn.disabled?'0.3':'1',cursor:nextDateBtn.disabled?'default':'pointer'});
-                    dateInput.readOnly=false;dateInput.setCssStyles({cursor:'pointer',opacity:'1'});
+                    dateInput.readOnly=false;
                 }
             };
             _updateDateNavState(opts.date);
@@ -241,7 +232,7 @@ _mkRecordDateNav(opts:RecordDateNavOptions):DocumentFragment {
 _bindClearRecordBtn(visible:boolean,label:string,action:()=>void|Promise<void>):void {
             const button=this._clearHistoryBtn;
             if(!button)return;
-            button.setCssStyles({display:visible?'flex':'none'});
+            button.toggle(visible);
             button.title=label;
             button.setAttribute('aria-label',label);
             // Cloning drops every listener from the previous view. / 克隆节点会移除上一个视图的监听器。
@@ -253,8 +244,6 @@ _bindClearRecordBtn(visible:boolean,label:string,action:()=>void|Promise<void>):
             this._listen(clone,'touchstart',handler.onTouchStart,{passive:true});
             this._listen(clone,'touchend',(event)=>{event.stopPropagation();handler.onTouchEnd(event);});
             this._listen(clone,'click',(event)=>{event.stopPropagation();run();});
-            this._listen(clone,'mouseenter',()=>clone.setCssStyles({background:'var(--background-modifier-hover)'}));
-            this._listen(clone,'mouseleave',()=>clone.setCssStyles({background:'transparent'}));
         }
 
 _showRecentFiles(page=1, date=moment().format('YYYY-MM-DD'),keepFilters=false):void {
@@ -720,12 +709,7 @@ _renderHistoryDropdown(date: string, records: import("../types.ts").SearchHistor
             // ── 历史条目 ───────────────────────────────────────────────────
             if (records.length === 0) {
                 const emptyEl = this._dropdownInner.createDiv();
-                emptyEl.setCssStyles({
-                    padding: "16px 14px",
-                    fontSize: "13px",
-                    color: "var(--text-faint)",
-                    textAlign: "center"
-                });
+                emptyEl.addClass('primecore-history-empty');
                 emptyEl.textContent = "暂无搜索记录";
             } else {
                 const modeLabel = { global: "全局", vault: "Vault", web: "Web",ai:'AI' };
@@ -734,42 +718,19 @@ _renderHistoryDropdown(date: string, records: import("../types.ts").SearchHistor
                 for (const rec of sliced) {
                     const idx = this._itemEls.length;
                     const itemEl = this._dropdownInner.createDiv();
-                    itemEl.setCssStyles({
-                        display: "flex",
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: "8px",
-                        padding: "7px 14px",
-                        cursor: "pointer",
-                        transition: "background 0.1s",
-                        minHeight: "36px"
-                    });
+                    itemEl.addClass('primecore-entry-row');
 
                     // 类型图标
                     const iconWrapEl = itemEl.createSpan();
-                    iconWrapEl.setCssStyles({
-                        display: "inline-flex",
-                        alignItems: "center",
-                        flexShrink: "0",
-                        color: "var(--text-muted)",
-                        width: "16px"
-                    });
+                    iconWrapEl.addClass('primecore-entry-icon');
                     this._setIcon(iconWrapEl, modeIcon[rec.mode] || "search", 13);
 
                     // 文本列（label + sub）
                     const contentEl = itemEl.createDiv();
-                    contentEl.setCssStyles({
-                        display: "flex",
-                        flexDirection: "column",
-                        flex: "1",
-                        minWidth: "0"
-                    });
+                    contentEl.addClass('primecore-history-body');
 
                     const labelEl = contentEl.createSpan({ cls:'primecore-result-title-text',text: rec.q });
-                    labelEl.setCssStyles({
-                        fontSize: "13px",
-                        color: "var(--text-normal)"
-                    });
+                    labelEl.addClass('primecore-entry-label');
 
                     const timeStr = rec.ts ? moment(rec.ts).format("HH:mm") : "";
                     const dateStr = this._showAllHistory && rec.date ? rec.date : "";
@@ -777,7 +738,7 @@ _renderHistoryDropdown(date: string, records: import("../types.ts").SearchHistor
                     const subText = [modeLabel[rec.mode] || rec.mode, dateStr, timeStr].filter(Boolean).join(" · ");
                     if (subText) {
                         const subEl = contentEl.createSpan({ text: subText });
-                        subEl.setCssStyles({ fontSize: "11px", color: "var(--text-faint)", marginTop: "1px" });
+                        subEl.addClass('primecore-history-detail');
                     }
 
                     if(rec.file) {
@@ -793,20 +754,7 @@ _renderHistoryDropdown(date: string, records: import("../types.ts").SearchHistor
 
                     // 删除按钮
                     const delBtn = itemEl.createEl("button");
-                    delBtn.setCssStyles({
-                        flexShrink: "0",
-                        display: "inline-flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        width: "24px",
-                        height: "24px",
-                        borderRadius: "5px",
-                        border: "none",
-                        background: "transparent",
-                        color: "var(--text-muted)",
-                        cursor: "pointer",
-                        padding: "0"
-                    });
+                    delBtn.addClass('primecore-trailing-action');
                     this._setIcon(delBtn, "x", 13);
                     delBtn.setAttribute("aria-label",`删除搜索记录 ${rec.q}`);
 

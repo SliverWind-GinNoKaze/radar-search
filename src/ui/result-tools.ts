@@ -17,7 +17,7 @@ export const withResultTools = (Base: SearchBarCtor) => class extends Base {
     this.register(()=>{this._toolListEditor?.dispose();});
   }
   _syncResultTools(history=false) {
-    this._resultToolsEl.setCssStyles({display: history||this._mode==='web'||this._isAiSearch()?'none':'flex'});
+    this._resultToolsEl.toggle(!(history||this._mode==='web'||this._isAiSearch()));
     this._filterButton.buttonEl.toggleClass('is-active',!!this._temporaryFilter||!!this._quickExcludedPaths.length);
     this._filterButton.buttonEl.setAttribute('aria-pressed',String(!!this._temporaryFilter||!!this._quickExcludedPaths.length));
     this._sortButton.buttonEl.title=SORT_OPTIONS[this._vaultSortMode]||'相关度';
@@ -101,7 +101,7 @@ export const withResultTools = (Base: SearchBarCtor) => class extends Base {
       control.addOption('','新建预设…');this.plugin.settings.searchPresets.forEach(preset=>{control.addOption(preset.name,preset.name);});
       control.setValue(this._filterPresetName).onChange(value=>{this._filterPresetName=value;});
     });
-    const syncDestination=()=>{destinationLabel.setText(this._filterWriteToPreset?'写入预设':'临时过滤');track.toggleClass('is-enabled',this._filterWriteToPreset);presetSetting.settingEl.setCssStyles({display:this._filterWriteToPreset?'flex':'none'});};
+    const syncDestination=()=>{destinationLabel.setText(this._filterWriteToPreset?'写入预设':'临时过滤');track.toggleClass('is-enabled',this._filterWriteToPreset);presetSetting.settingEl.toggle(this._filterWriteToPreset);};
     this._listen(input,'change',()=>{this._filterWriteToPreset=input.checked;syncDestination();});syncDestination();
     let saving=false;
     const apply=toolbar.add('check','应用',async()=>{

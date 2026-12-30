@@ -52,10 +52,16 @@ export function floatingGeometryForHeight(anchor:AnchorBounds,viewport:ViewportB
 }
 export function positionFloatingElement(el:HTMLElement,anchor:AnchorBounds,desiredWidth:number,naturalHeight:number,limit=480) {
   const geometry=floatingGeometry(anchor,viewportBounds(el.ownerDocument.defaultView),desiredWidth,naturalHeight,limit);
-  el.setCssStyles({left:geometry.left+'px',top:geometry.top+'px',width:geometry.width+'px',maxHeight:geometry.maxHeight+'px',minWidth:'0',boxSizing:'border-box'});
+  el.addClass('primecore-anchored');
+  el.setCssProps({'--radar-left':geometry.left+'px','--radar-top':geometry.top+'px','--radar-width':geometry.width+'px','--radar-max-height':geometry.maxHeight+'px'});
   return geometry;
 }
 export function positionBottomSheet(el:HTMLElement) {
   const win=el.ownerDocument.defaultView,bounds=viewportBounds(win);
-  el.setCssStyles({left:bounds.left+12+'px',right:Math.max(0,win.innerWidth-bounds.left-bounds.width)+12+'px',bottom:Math.max(0,win.innerHeight-bounds.top-bounds.height)+16+'px',maxHeight:Math.max(0,bounds.height*.7)+'px',boxSizing:'border-box'});
+  el.setCssProps({
+    '--sheet-left':bounds.left+12+'px',
+    '--sheet-right':Math.max(0,win.innerWidth-bounds.left-bounds.width)+12+'px',
+    '--sheet-bottom':Math.max(0,win.innerHeight-bounds.top-bounds.height)+16+'px',
+    '--sheet-max-height':Math.max(0,bounds.height*.7)+'px'
+  });
 }

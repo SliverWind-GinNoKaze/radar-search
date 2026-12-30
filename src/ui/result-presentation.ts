@@ -82,7 +82,7 @@ export const withResultPresentation = (Base: SearchBarCtor) => class extends Bas
   _syncSearchAction() {
     const manual=this._isAiSearch()&&this.cfg.aiSearchTrigger==='manual';
     this._goBtn.toggleClass('primecore-ai-search-submit',manual);
-    this._goBtn.setCssStyles({display:this._mode==='web'||manual?'flex':'none',background:manual?'':'var(--background-primary)',color:manual?'':'var(--primecore-accent)',borderColor:manual?'':'color-mix(in srgb, var(--primecore-accent) 40%, transparent)'});
+    this._goBtn.toggle(this._mode==='web'||manual);
     const icon=this._goBtn.querySelector<HTMLElement>('span');if(icon)this._setIcon(icon,manual?AI_ICON_ID:'search',16);
     this._goBtn.setAttribute('aria-label',manual?'AI 搜索':'搜索互联网');
     this._goBtn.setAttribute('title',manual?'AI 搜索':'搜索互联网');
@@ -189,7 +189,7 @@ export const withResultPresentation = (Base: SearchBarCtor) => class extends Bas
     const el:HTMLElement=this._barLeft;if(!el)return;
     const picking=this._isTypeSelectionPending()||this.cfg.typeFirst&&(this._mode==='vault'||this._mode==='global')&&!this._input.value.trim();
     const focusedSearch=this.cfg.typeFirst&&this._mode!=='web'&&this._mode!=='ai';
-    this._temporaryControl?.setCssStyles({display:!picking&&!this._input.value.trim()&&this._mode!=='web'&&this._mode!=='ai'?'inline-flex':'none'});
+    this._temporaryControl?.toggle(!picking&&!this._input.value.trim()&&this._mode!=='web'&&this._mode!=='ai');
     this._temporaryControl?.setAttribute('aria-busy',String(!!this._sourceModeSaving));
     const ordered=this.cfg.sourceOrder.map(id=>RESULT_CATEGORIES.find(category=>category.id===id)).filter(Boolean);
     const categories=ordered.filter(category=>this._mode==='ai'?category.id==='ai':this._mode==='web'?category.id==='web':category.id==='ai'?this._mode==='global':category.id!=='web'||this._mode==='global'&&this.cfg.engines.some(engine=>engine.enabled));

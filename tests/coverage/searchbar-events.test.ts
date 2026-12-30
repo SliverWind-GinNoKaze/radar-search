@@ -6,8 +6,8 @@ const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
 test('refocusing or clicking a nonempty query restores search results instead of an idle no-op',async()=>{
  const f=await searchbarFixture();try{
   f.bar._input.value='needle';await f.bar._doSearch('needle');f.bar._hideDropdown();
-  f.bar._input.focus();await settle();expect(f.bar._resultKind).toBe('results');expect(f.bar._dropdown.style.display).toBe('flex');
-  f.bar._hideDropdown();f.bar._input.click();await settle();expect(f.bar._dropdown.style.display).toBe('flex');expect(f.errors).toEqual([]);
+  f.bar._input.focus();await settle();expect(f.bar._resultKind).toBe('results');expect(f.bar._dropdown.style.display).not.toBe('none');
+  f.bar._hideDropdown();f.bar._input.click();await settle();expect(f.bar._dropdown.style.display).not.toBe('none');expect(f.errors).toEqual([]);
  }finally{await f.cleanup();}
 });
 
@@ -22,7 +22,7 @@ test('observer tracks reparented hosts and tolerates temporarily detached Markdo
  const f=await searchbarFixture();try{
   const view=f.app.workspace.getActiveViewOfType().containerEl,host=f.env.document.body.createDiv();host.append(view);view.append(f.container);await delay(20);
   view.remove();await delay(190);expect(f.bar._disposed).toBe(false);expect(f.bar._dropdown.style.display).toBe('none');
-  host.append(view);await delay(20);f.bar._input.focus();await settle();expect(f.bar._dropdown.style.display).toBe('flex');
+  host.append(view);await delay(20);f.bar._input.focus();await settle();expect(f.bar._dropdown.style.display).not.toBe('none');
   f.container.remove();await delay(190);expect(f.bar._disposed).toBe(true);expect(f.env.document.querySelector('[data-sb-float]')).toBeNull();
  }finally{await f.cleanup();}
 });
@@ -60,9 +60,9 @@ test('layout jitter preserves focused records across width changes and dead inpu
   f.bar._input.focus();await settle();expect(f.bar._resultKind).toBe('history');
   f.bar._dropdownInner.scrollTop=43;
   Object.defineProperty(f.env.window,'innerWidth',{value:390,configurable:true});f.env.window.dispatchEvent(new f.env.window.Event('resize'));await delay(30);
-  expect(f.bar._dropdown.style.display).toBe('flex');expect(f.bar._dropdownInner.scrollTop).toBe(43);
-  Object.defineProperty(f.env.window,'innerWidth',{value:1200,configurable:true});f.emit('layout-change');await delay(30);expect(f.bar._dropdown.style.display).toBe('flex');
-  f.bar._hideDropdown();f.bar._input.click();await settle();expect(f.bar._dropdown.style.display).toBe('flex');
+  expect(f.bar._dropdown.style.display).not.toBe('none');expect(f.bar._dropdownInner.scrollTop).toBe(43);
+  Object.defineProperty(f.env.window,'innerWidth',{value:1200,configurable:true});f.emit('layout-change');await delay(30);expect(f.bar._dropdown.style.display).not.toBe('none');
+  f.bar._hideDropdown();f.bar._input.click();await settle();expect(f.bar._dropdown.style.display).not.toBe('none');
   const recovery=spyOn(f.plugin,'recoverSearchBars');f.bar._dropdown.remove();f.bar._input.click();expect(recovery).toHaveBeenCalledWith(f.container);
  }finally{await f.cleanup();}
 });
@@ -71,14 +71,14 @@ test('open panel keeps responsive presentation and mask synchronized when positi
  const f=await searchbarFixture();try{
   f.bar._contentToggleBtn.click();expect(f.bar._vaultPanelOpen).toBe(true);
   Object.defineProperty(f.env.window,'innerWidth',{value:390,configurable:true});f.bar._repositionFloats();f.env.window.dispatchEvent(new f.env.window.Event('resize'));await delay(30);
-  expect(f.bar._bottomSheet).toBe(true);expect(f.bar._panelMask.style.display).toBe('block');
+  expect(f.bar._bottomSheet).toBe(true);expect(f.bar._panelMask.style.display).not.toBe('none');expect(f.bar._vaultSearchPanel.hasClass('is-sheet')).toBe(true);
   expect(Number(f.bar._vaultSearchPanel.style.zIndex)).toBeGreaterThan(Number(f.bar._panelMask.style.zIndex));
   const maskZ=f.bar._panelMask.style.zIndex;f.bar._repositionFloats();expect(f.bar._panelMask.style.zIndex).toBe(maskZ);
   Object.defineProperty(f.env.window,'innerWidth',{value:1200,configurable:true});f.bar._repositionFloats();f.env.window.dispatchEvent(new f.env.window.Event('resize'));await delay(30);
-  expect(f.bar._bottomSheet).toBe(false);expect(f.bar._panelMask.style.display).toBe('none');expect(f.bar._vaultSearchPanel.style.bottom).toBe('auto');
+  expect(f.bar._bottomSheet).toBe(false);expect(f.bar._panelMask.style.display).toBe('none');expect(f.bar._vaultSearchPanel.hasClass('is-sheet')).toBe(false);
   f.bar._scopeBtn.click();Object.defineProperty(f.env.window,'innerWidth',{value:390,configurable:true});f.bar._repositionFloats();
-  expect(f.bar._panelMask.style.display).toBe('block');Object.defineProperty(f.env.window,'innerWidth',{value:1200,configurable:true});f.bar._repositionFloats();
-  expect(f.bar._panelMask.style.display).toBe('none');expect(f.bar._scopeMenu.style.bottom).toBe('auto');
+  expect(f.bar._panelMask.style.display).not.toBe('none');expect(f.bar._scopeMenu.hasClass('is-sheet')).toBe(true);Object.defineProperty(f.env.window,'innerWidth',{value:1200,configurable:true});f.bar._repositionFloats();
+  expect(f.bar._panelMask.style.display).toBe('none');expect(f.bar._scopeMenu.hasClass('is-sheet')).toBe(false);
   expect(f.errors).toEqual([]);
  }finally{await f.cleanup();}
 });
@@ -87,7 +87,7 @@ test('active note restores hidden query results even when tab switching retained
  const f=await searchbarFixture();try{
   f.app.workspace.getActiveViewOfType().containerEl.append(f.container);
   f.bar._input.value='needle';await f.bar._doSearch('needle');f.bar._input.focus();await settle();f.bar._hideDropdown();
-  f.emit('active-leaf-change');await settle();expect(f.bar._dropdown.style.display).toBe('flex');expect(f.bar._resultKind).toBe('results');
+  f.emit('active-leaf-change');await settle();expect(f.bar._dropdown.style.display).not.toBe('none');expect(f.bar._resultKind).toBe('results');
   f.bar._disposed=true;const recover=spyOn(f.plugin,'recoverSearchBars');f.bar._input.click();expect(recover).toHaveBeenCalledWith(f.container);
   expect(f.errors).toEqual([]);
  }finally{await f.cleanup();}
@@ -117,7 +117,7 @@ test('IME composition cancels queries and commits once; Android keyup fallback a
   const explicitSubmit=new f.env.window.KeyboardEvent('keydown',{key:'Enter'});Object.defineProperty(explicitSubmit,'timeStamp',{value:compositionEnd.timeStamp+60});f.bar._input.dispatchEvent(explicitSubmit);expect(key).toHaveBeenCalledTimes(1);
   f.bar._input.dispatchEvent(new f.env.window.KeyboardEvent('keyup',{key:'中'}));expect(input).toHaveBeenCalledTimes(1);
   f.bar._input.value='中文';f.bar._input.dispatchEvent(new f.env.window.KeyboardEvent('keyup',{key:'文'}));expect(input).toHaveBeenCalledTimes(2);
-  expect(f.bar._clearBtn.style.display).toBe('inline-flex');f.bar._clearBtn.click();await settle();
+  expect(f.bar._clearBtn.style.display).not.toBe('none');f.bar._clearBtn.click();await settle();
   expect(f.bar._input.value).toBe('');expect(f.bar._clearBtn.style.display).toBe('none');expect(f.bar._resultKind).toBe('history');
  }finally{await f.cleanup();}
 });
@@ -128,8 +128,8 @@ test('scope/options ownership and outside pointer keep child controls usable and
   f.bar._contentToggleBtn.click();expect(f.bar._vaultPanelOpen).toBe(true);expect(f.bar._isScopeMenuOpen()).toBe(false);
   f.bar._vaultSearchPanel.dispatchEvent(new f.env.window.PointerEvent('pointerdown',{bubbles:true}));expect(f.bar._vaultPanelOpen).toBe(true);
   f.env.document.body.dispatchEvent(new f.env.window.PointerEvent('pointerdown',{bubbles:true}));expect(f.bar._vaultPanelOpen).toBe(false);
-  f.bar._input.focus();await settle();expect(f.bar._dropdown.style.display).toBe('flex');
-  f.bar._dropdown.dispatchEvent(new f.env.window.PointerEvent('pointerdown',{bubbles:true}));expect(f.bar._dropdown.style.display).toBe('flex');
+  f.bar._input.focus();await settle();expect(f.bar._dropdown.style.display).not.toBe('none');
+  f.bar._dropdown.dispatchEvent(new f.env.window.PointerEvent('pointerdown',{bubbles:true}));expect(f.bar._dropdown.style.display).not.toBe('none');
   f.env.document.body.dispatchEvent(new f.env.window.PointerEvent('pointerdown',{bubbles:true}));expect(f.bar._dropdown.style.display).toBe('none');
   expect(f.errors).toEqual([]);
  }finally{await f.cleanup();}
@@ -149,11 +149,11 @@ test('web execution uses selected engines, never falls back to another engine an
 
 test('narrow sheet controls, theme events and hover feedback retain interactive ownership',async()=>{
  const f=await searchbarFixture();try{
-  Object.defineProperty(f.env.window,'innerWidth',{value:390,configurable:true});f.bar._scopeBtn.click();expect(f.bar._scopeMenu.style.display).toBe('flex');expect(f.bar._panelMask.style.display).toBe('block');f.bar._scopeBtn.click();expect(f.bar._isScopeMenuOpen()).toBe(false);
-  f.bar._contentToggleBtn.click();expect(f.bar._vaultPanelOpen).toBe(true);expect(f.bar._vaultSearchPanel.style.display).toBe('block');
+  Object.defineProperty(f.env.window,'innerWidth',{value:390,configurable:true});f.bar._scopeBtn.click();expect(f.bar._scopeMenu.style.display).not.toBe('none');expect(f.bar._panelMask.style.display).not.toBe('none');f.bar._scopeBtn.click();expect(f.bar._isScopeMenuOpen()).toBe(false);
+  f.bar._contentToggleBtn.click();expect(f.bar._vaultPanelOpen).toBe(true);expect(f.bar._vaultSearchPanel.style.display).not.toBe('none');
   for(const button of [f.bar._clearBtn,f.bar._contentToggleBtn]){button.dispatchEvent(new f.env.window.MouseEvent('mouseenter'));button.dispatchEvent(new f.env.window.MouseEvent('mouseleave'));}
-  f.env.window.dispatchEvent(new f.env.window.Event('theme:apply'));expect(f.bar._input.style.color).toBe('var(--text-normal)');expect(f.bar._vaultPanelOpen).toBe(true);
+  f.env.window.dispatchEvent(new f.env.window.Event('theme:apply'));expect(f.bar._input.hasClass('primecore-search-input')).toBe(true);expect(f.bar._vaultPanelOpen).toBe(true);
   const press=new f.env.window.MouseEvent('mousedown',{cancelable:true});f.bar._clearBtn.dispatchEvent(press);expect(press.defaultPrevented).toBe(true);
-  f.bar._input.focus();await settle();expect(f.bar._vaultPanelOpen).toBe(false);expect(f.bar._dropdown.style.display).toBe('flex');expect(f.errors).toEqual([]);
+  f.bar._input.focus();await settle();expect(f.bar._vaultPanelOpen).toBe(false);expect(f.bar._dropdown.style.display).not.toBe('none');expect(f.errors).toEqual([]);
  }finally{await f.cleanup();}
 });

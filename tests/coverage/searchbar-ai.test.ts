@@ -73,14 +73,14 @@ test('touch AI entry closes the options panel before scheduling the visible inli
   f.bar._isTouchDevice=()=>true;f.bar._input.value='question';f.bar._input.blur();
   f.bar._contentToggleBtn.click();expect(f.bar._vaultPanelOpen).toBe(true);
   const entry=f.bar._panelWebSection.querySelector<HTMLButtonElement>('.primecore-ai-search-btn')!;entry.focus();entry.click();
-  expect(f.bar._mode).toBe('ai');expect(f.bar._vaultPanelOpen).toBe(false);expect(f.bar._dropdown.style.display).toBe('flex');expect(f.bar._aiResults?.el.isConnected).toBe(true);
+  expect(f.bar._mode).toBe('ai');expect(f.bar._vaultPanelOpen).toBe(false);expect(f.bar._dropdown.style.display).not.toBe('none');expect(f.bar._aiResults?.el.isConnected).toBe(true);
  }finally{await f.cleanup();}
 });
 
 test('AI options panel shows only AI controls and persists the trigger',async()=>{
  const f=await searchbarFixture({defaultMode:'ai',aiSearchTrigger:'auto'});try{
   f.bar._contentToggleBtn.click();
-  expect(f.bar._panelAiSection?.style.display).toBe('block');
+  expect(f.bar._panelAiSection?.style.display).not.toBe('none');
   expect(f.bar._panelHeading?.textContent).toBe('AI 搜索设置');expect(f.bar._panelHeading?.style.display).not.toBe('none');
   expect(f.bar._panelWebSection.style.display).toBe('none');expect(f.bar._panelVaultSection.style.display).toBe('none');
   const section=f.bar._panelAiSection!;
@@ -90,7 +90,7 @@ test('AI options panel shows only AI controls and persists the trigger',async()=
   const select=section.querySelector('select')!;expect(select.value).toBe('auto');
   select.value='manual';select.dispatchEvent(new f.env.window.Event('change'));await settle();
   expect(f.plugin.settings.aiSearchTrigger).toBe('manual');expect(f.bar.cfg.aiSearchTrigger).toBe('manual');
-  expect(f.bar._goBtn.style.display).toBe('flex');expect(f.bar._panelAiSection).not.toBeNull();
+  expect(f.bar._goBtn.style.display).not.toBe('none');expect(f.bar._panelAiSection).not.toBeNull();
   f.plugin.settings.aiApiKey='fixture-key';f.bar._refreshPanelForMode('ai');
   expect(section.textContent).toContain('已配置');
   expect(select.value).toBe('manual');
@@ -106,7 +106,7 @@ test('global options expose an AI tab and reopen on AI settings when AI is selec
   expect(f.bar._panelTabAi).not.toBeNull();expect(f.bar._panelActiveTab).toBe('vault');
   f.bar._panelTabAi!.click();await settle();
   expect(f.bar._panelActiveTab).toBe('ai');expect(f.bar._resultCategory).toBe('ai');
-  expect(f.bar._panelAiSection?.style.display).toBe('block');
+  expect(f.bar._panelAiSection?.style.display).not.toBe('none');
   expect(f.bar._panelWebSection.style.display).toBe('none');expect(f.bar._panelVaultSection.style.display).toBe('none');
   expect(f.bar._panelAiSection?.textContent).toContain('已配置');
   f.bar._closePanel({restoreDropdown:false});f.bar._contentToggleBtn.click();

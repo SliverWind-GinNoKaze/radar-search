@@ -98,7 +98,7 @@ export class ChoiceMenu extends Component {
   show():void {
     // A queued hover/press can outlive the rendered control. / 延迟悬浮或按压可能晚于控件卸载。
     if(this.open||!this.trigger.isConnected||!this.popup.isConnected)return;
-    this.popup.hidden=false;this.popup.setCssStyles({zIndex:'1000000'});
+    this.popup.hidden=false;
     if('showPopover' in this.popup)this.popup.showPopover();
     this.open=true;this.trigger.setAttribute('aria-expanded','true');
     const rect=this.trigger.getBoundingClientRect(),win=this.trigger.ownerDocument.defaultView;

@@ -6,7 +6,7 @@ import {createContentMatch} from '../../src/search/content-matches.ts';
 const Base=class {} as unknown as SearchBarCtor;
 const file={path:'Note.md',basename:'Note',parent:{path:'Folder'}} as TFile;
 function fixture(){const events:unknown[]=[];const bar=Object.assign(new (withSnippets(Base))(),{_fileLabel:()=> 'Visible note',_fileIconName:()=> 'file',_openVaultResult:(...args)=>events.push(['file',...args]),_openMatchResult:async(...args)=>{events.push(['hit',...args]);}});return {bar,events};}
-function container(){const text:string[]=[],marks:string[]=[];return {text,marks,appendText:(value:string)=>text.push(value),createSpan:({text:value}:{text:string})=>{text.push(value);marks.push(value);return {setCssStyles(){}};}};}
+function container(){const text:string[]=[],marks:string[]=[],classes:string[]=[];return {text,marks,classes,appendText:(value:string)=>text.push(value),createSpan:({text:value,cls}:{text:string;cls?:string})=>{text.push(value);marks.push(value);if(cls)classes.push(cls);return {addClass(name:string){classes.push(name);}};}};}
 test('plain and contextual excerpt generation handles missing queries and frontmatter-only notes',()=>{
  const {bar}=fixture();expect(bar._extractAllSnippets('',[])).toEqual([]);expect(bar._extractAllSnippets('---\ntags: [work]\n---\n',[])).toEqual([]);
  const preview=bar._extractAllSnippets('---\ntags: [work]\n---\nBody begins here',[],10);expect(preview[0].match).toBe('Body begins here');expect(preview[0].start).toBe(21);

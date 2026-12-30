@@ -85,7 +85,6 @@ _selectMode(mode: SearchMode,runSearch=true): void {
                 if (this._vaultPanelOpen) {
                     this._refreshPanelForMode(mode);
                 }
-                this._applyPanelBtnStyle(this._vaultPanelOpen);
             }
             this._hideDropdown();
             if(!this._isAiSearch())this._clearAiResults();
@@ -123,7 +122,7 @@ _showDropdown() {
                 this._closeScopeMenu();
                 this._closePanel({ restoreDropdown: false });
             }
-            this._dropdown.setCssStyles({display:'flex'});
+            this._dropdown.show();
             this._syncPageViewport();
             if(this.presentation!=='page') {this._raiseFloat(this._dropdown);this._repositionFloats();this._startReposition();}
         }
@@ -132,7 +131,7 @@ _hideDropdown() {
             for(const menu of this._choiceMenus)menu?.close();
             if(this.presentation==='page'&&this._resultKind==='results'&&this._input.value.trim())return;
             this._aiResults?.cancel();
-            this._dropdown.setCssStyles({display: "none"});
+            this._dropdown.hide();
             this._activeIdx = -1;
             this._itemEls = [];
             // 面板和 scopeMenu 均关闭时才停止 rAF 循环
@@ -149,7 +148,7 @@ _raiseFloat(el: HTMLElement | null): void {
 _syncClearBtn() {
             if (!this._clearBtn) return;
             const hasValue = this._input.value.length > 0;
-            this._clearBtn.setCssStyles({display: hasValue ? "inline-flex" : "none"});
+            this._clearBtn.toggle(hasValue);
         }
 
 _startReposition() {
@@ -206,7 +205,6 @@ _repositionFloats() {
             }
 
             if(this.presentation!=='page'&&this._dropdown.style.display!=='none') {
-                this._dropdown.setCssStyles({display: 'flex'});this._dropdown.setCssStyles({flexDirection: 'column'});
                 const header=this._dropdown.firstElementChild;
                 const natural=(header?.scrollHeight||0)+this._dropdownInner.scrollHeight+2;
                 // A phone floating search is a top sheet: keep results aligned with the
@@ -218,8 +216,6 @@ _repositionFloats() {
                     ? {left:shell.left, top:rect.top, bottom:rect.bottom, width:shell.width}
                     : rect;
                 positionFloatingElement(this._dropdown,anchor,Math.max(anchor.width,240),natural);
-                this._dropdownInner.setCssStyles({maxHeight: 'none'});this._dropdownInner.setCssStyles({minHeight: '0'});
-                this._dropdownInner.setCssStyles({flex: '1 1 auto'});this._dropdownInner.setCssStyles({overflowY: 'auto'});
             }
 
             // ── 模式切换菜单（底部卡片形态下由 _applyScopeMenuPresentation 定格，不锚定）──
@@ -233,10 +229,7 @@ _repositionFloats() {
                 const sTop = (sBelowTop + mH < vh - MARGIN)
                     ? sBelowTop
                     : Math.max(MARGIN, bR.top - GAP - mH);
-                this._scopeMenu.setCssStyles({
-                    top:  sTop + "px",
-                    left: sLeft + "px"
-                });
+                this._scopeMenu.setCssProps({'--radar-top':sTop+'px','--radar-left':sLeft+'px'});
             }
 
             // ── 搜索选项面板（底部卡片形态下由 _applyPanelPresentation 定格，不锚定）──
@@ -270,10 +263,10 @@ _prepBar(kind: 'results' | 'history'): void {
 
                 this._resultKind=kind;this._syncResultTools(isHistory);
                 const picking=!isHistory&&this._isTypeSelectionPending();
-                el.parentElement?.setCssStyles({display:picking?'none':'flex'});
+                el.parentElement?.toggle(!(picking));
                 // 右区按钮显隐：清除历史只在历史视图；在 Obsidian 打开只在结果视图（历史视图里没有查询词）
-                if (this._clearHistoryBtn) this._clearHistoryBtn.setCssStyles({display: "none"});
-                if (this._cornerBtnEl) this._cornerBtnEl.setCssStyles({display: isHistory || this.presentation==='page' ? "none" : "flex"});
+                if (this._clearHistoryBtn) this._clearHistoryBtn.hide();
+                if (this._cornerBtnEl) this._cornerBtnEl.toggle(!(isHistory || this.presentation==='page'));
                 if(isHistory) {this._dropdownInner.removeAttribute('role');}
                 else this._dropdownInner.setAttribute('role','tabpanel');
                 this._recordHeader=isHistory?this._dropdownInner.createDiv({cls:'primecore-record-header'}):null;

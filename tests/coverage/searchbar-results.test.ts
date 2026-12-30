@@ -45,7 +45,7 @@ test('attachment badges, trailing actions and normal rows remain independently a
   f.bar._dropdownInner.querySelector<HTMLButtonElement>('[aria-label="复制"]')!.click();expect(trailing).toBe(1);expect(chosen).toBe(0);
   f.bar._itemEls[0].click();expect(chosen).toBe(1);
   f.bar._mode='web';f.bar._renderDropdown([{title:'Web',items:[{label:'Plain',sub:'description',keepOpen:true,action:()=>chosen++}]}]);
-  f.bar._itemEls[0].click();expect(chosen).toBe(2);expect(f.bar._dropdown.style.display).toBe('flex');expect(f.errors).toEqual([]);
+  f.bar._itemEls[0].click();expect(chosen).toBe(2);expect(f.bar._dropdown.style.display).not.toBe('none');expect(f.errors).toEqual([]);
  }finally{await f.cleanup();}
 });
 

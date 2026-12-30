@@ -8,16 +8,9 @@ import {applyEngineFavicon} from '../shared/engine-icon.ts';
 export const withInteractions = (Base: SearchBarCtor) => class extends Base {
 _mkTrailingBtn(itemEl: HTMLElement, item: SearchItem): HTMLButtonElement {
             const btn = itemEl.createEl("button");
-            btn.setCssStyles({
-                flexShrink: "0", display: "inline-flex", alignItems: "center", justifyContent: "center",
-                width: "24px", height: "24px", borderRadius: "5px",
-                border: "none", background: "transparent", color: "var(--text-muted)",
-                cursor: "pointer", padding: "0", transition: "background 0.12s, color 0.12s"
-            });
+            btn.addClass('primecore-trailing-action');
             if (item.trailing.icon) this._setIcon(btn, item.trailing.icon, 13);
             if (item.trailing.title) btn.setAttribute("aria-label", item.trailing.title);
-            this._listen(btn, "mouseenter", () => { btn.setCssStyles({background: "var(--background-modifier-hover)"}); btn.setCssStyles({color: "var(--text-normal)"}); });
-            this._listen(btn, "mouseleave", () => { btn.setCssStyles({background: "transparent"}); btn.setCssStyles({color: "var(--text-muted)"}); });
             this._listen(btn, "mousedown", (e) => { e.stopPropagation(); e.preventDefault(); });
             const handler = this._makeTouchHandler((e) => { e.stopPropagation(); item.trailing.onClick(); });
             this._listen(btn, "touchstart", handler.onTouchStart, { passive: true });

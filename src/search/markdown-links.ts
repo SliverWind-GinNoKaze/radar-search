@@ -6,7 +6,7 @@ const normalizeLabel=(label:string)=>label.trim().replace(/\s+/g,' ').toLowerCas
  * 分离目标与标题，尖括号中的括号按字面处理。 */
 function inlineDestination(text:string,start:number):{target:string;end:number}|null {
  let i=start;while(/\s/.test(text[i]||'')&&i<text.length)i++;
- const begin=i;let target='';
+ const begin=i;let target:string;
  if(text[i]==='<'){
   i++;const valueStart=i;
   while(i<text.length&&(text[i]!=='>'||escaped(text,i))){if(/[\r\n<]/.test(text[i]))return null;i++;}

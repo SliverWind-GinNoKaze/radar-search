@@ -68,7 +68,7 @@ class IconPicker {
     });
 
     this.stableWidth=this.computeStableWidth();
-    this.el.setCssStyles({width:this.stableWidth+'px',boxSizing:'border-box'});
+    this.el.setCssProps({'--picker-width':this.stableWidth+'px'});
     this.naturalHeight=this.measureNaturalHeight();
     this.stableHeight=this.computeStableHeight();
     this.position();
@@ -106,11 +106,8 @@ class IconPicker {
   /** Measure the full content height; the clamped element height must never become the new natural height. */
   private measureNaturalHeight(): number {
     if(!this.el?.isConnected)return 420;
-    const previous=this.el.style.maxHeight;
-    this.el.setCssStyles({maxHeight:'none'});
-    const height=this.el.scrollHeight;
-    this.el.setCssStyles({maxHeight:previous||''});
-    return height;
+    this.el.addClass('is-measuring');
+    try {return this.el.scrollHeight;} finally {this.el.removeClass('is-measuring');}
   }
 
   private computeStableWidth(): number {
@@ -144,11 +141,11 @@ class IconPicker {
       const leftEdge=vp.left+margin,rightEdge=vp.left+vp.width-margin;
       const width=Math.max(0,Math.min(this.stableWidth,rightEdge-leftEdge));
       const left=Math.max(leftEdge,Math.min(anchor.left,rightEdge-width));
-      this.el.setCssStyles({left:left+'px',top:(vp.top+margin)+'px',width:width+'px',maxHeight:this.stableHeight+'px',minWidth:'0',boxSizing:'border-box'});
+      this.el.setCssProps({'--picker-left':left+'px','--picker-top':(vp.top+margin)+'px','--picker-width':width+'px','--picker-max-height':this.stableHeight+'px'});
       return;
     }
     const geometry=floatingGeometryForHeight(anchor,viewportBounds(win),this.stableWidth,this.stableHeight,420);
-    this.el.setCssStyles({left:geometry.left+'px',top:geometry.top+'px',width:geometry.width+'px',maxHeight:geometry.maxHeight+'px',minWidth:'0',boxSizing:'border-box'});
+    this.el.setCssProps({'--picker-left':geometry.left+'px','--picker-top':geometry.top+'px','--picker-width':geometry.width+'px','--picker-max-height':geometry.maxHeight+'px'});
   }
 
   private select(icon:string) {this.options.onSelect(icon);this.close(true);}

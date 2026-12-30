@@ -71,7 +71,7 @@ test('web syntax controls apply custom types, preserve composing text and clear 
   exact.click();title.click();expect(f.bar._input.value).toBe('intitle:"needle"');
   const site=parent.querySelector<HTMLInputElement>('input[placeholder="example.com"]')!;site.value='docs.test';buttons.find(button=>button.textContent==='site:')!.click();expect(f.bar._input.value).toContain('site:docs.test');
   const select=parent.querySelector('select')!,custom=parent.querySelector<HTMLInputElement>('input[placeholder=Filetype]')!;
-  select.value='custom';select.dispatchEvent(new f.env.window.Event('change'));expect(custom.style.display).toBe('inline-block');custom.value='svg';
+  select.value='custom';select.dispatchEvent(new f.env.window.Event('change'));expect(custom.style.display).not.toBe('none');expect(custom.hasClass('primecore-filetype-custom')).toBe(true);custom.value='svg';
   custom.dispatchEvent(new f.env.window.KeyboardEvent('keydown',{key:'Enter',isComposing:true}));expect(f.bar._input.value).not.toContain('filetype:svg');
   const compositionEnd=new f.env.window.Event('compositionend');Object.defineProperty(compositionEnd,'timeStamp',{value:100});custom.dispatchEvent(compositionEnd);
   const confirm=new f.env.window.KeyboardEvent('keydown',{key:'Enter'});Object.defineProperty(confirm,'timeStamp',{value:105});custom.dispatchEvent(confirm);expect(f.bar._input.value).not.toContain('filetype:svg');
@@ -125,7 +125,7 @@ test('source chips support touch apply, edit, delete and add without closing the
   f.bar._input.value='needle';tap(f,row.querySelector('button')!);expect(f.bar._input.value).toBe('needle site:docs.test');
   f.bar._sourceEditBtnEl.click();expect(f.bar._webEditMode).toBe(true);
   const chip=row.querySelector('button')!,edit=chip.children[1],remove=chip.children[2];edit.dispatchEvent(new f.env.window.MouseEvent('click',{bubbles:true}));
-  expect(f.bar._sourceEditor.isConnected).toBe(true);f.bar._positionSourceEditor();expect(f.bar._sourceEditor.style.overflowY).toBe('auto');
+  expect(f.bar._sourceEditor.isConnected).toBe(true);f.bar._positionSourceEditor();expect(f.bar._sourceEditor.hasClass('primecore-source-editor')).toBe(true);expect(f.bar._sourceEditor.hasClass('primecore-anchored')).toBe(true);
   f.bar._sourceEditor.querySelector<HTMLButtonElement>('button[title="取消"]')!.click();tap(f,edit);expect(f.bar._sourceEditor.isConnected).toBe(true);
   f.bar._sourceEditor.querySelector<HTMLButtonElement>('button[title="取消"]')!.click();tap(f,remove);await settle();expect(f.bar.cfg.webSources).toEqual([{label:'Guides',domain:'guides.test'}]);
   row.querySelector('button')!.children[2].dispatchEvent(new f.env.window.MouseEvent('click',{bubbles:true}));await settle();expect(f.bar.cfg.webSources).toEqual([]);

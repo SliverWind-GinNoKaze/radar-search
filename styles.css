@@ -1,3 +1,159 @@
+/* Records and results / 记录与结果 */
+input.primecore-record-date { font-size: 12px; border: 1px solid var(--background-modifier-border); border-radius: 5px; padding: 2px 4px; background: var(--background-secondary); color: var(--text-normal); outline: none; width: 120px; text-align: center; cursor: pointer; }
+.primecore-record-toggle-label { font-size: 11px; color: var(--text-muted); user-select: none; white-space: nowrap; }
+.primecore-history-empty { padding: 16px 14px; font-size: 13px; color: var(--text-faint); text-align: center; }
+.primecore-entry-row { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 7px 14px; cursor: pointer; transition: background 0.1s; min-height: 36px; background: transparent; }
+.primecore-entry-icon { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--text-muted); width: 16px; }
+.primecore-history-body { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.primecore-entry-label { font-size: 13px; color: var(--text-normal); }
+.primecore-history-detail { font-size: 11px; color: var(--text-faint); margin-top: 1px; }
+button.primecore-trailing-action { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 5px; border: none; background: transparent; color: var(--text-muted); cursor: pointer; padding: 0; transition: background 0.12s, color 0.12s; }
+.primecore-match-text { background: var(--primecore-match-background); color: var(--primecore-match-color); border-radius: 2px; padding: 0 1px; font-weight: 600; }
+
+/* Search bar and floating layers / 搜索栏与浮层 */
+.modal-container.primecore-floating-search-backdrop { position: fixed; inset: 0; z-index: 8999; touch-action: none; }
+.primecore-floating-search-backdrop .primecore-backdrop-bg { opacity: 0.85; }
+.primecore-floating-search { position: fixed; top: 30%; left: 15%; width: 70%; z-index: 9000; }
+.primecore-panel-mask { position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 9100; background: rgba(0,0,0,0.5); display: block; touch-action: none; }
+.primecore-search-root { position: relative; width: 100%; min-height: 48px; margin: 8px 0; font-family: inherit; }
+.primecore-search-pill { display: flex; align-items: center; min-height: 48px; height: auto; background: transparent; border: none; padding: 0; gap: 4px; box-sizing: border-box; flex-wrap: nowrap; }
+button.primecore-search-round { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--primecore-accent) 40%, transparent); background: var(--background-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--primecore-accent); padding: 0; transition: background 0.15s; touch-action: manipulation; }
+.primecore-inline-icon { display: inline-flex; align-items: center; }
+.primecore-input-row { display: flex; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; }
+input.primecore-search-input { flex: 1; height: 40px; margin: 0; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--background-modifier-border); background: var(--background-secondary); color: var(--text-normal); font-size: 14px; font-family: inherit; outline: none; min-width: 0; transition: border-color 0.2s; box-sizing: border-box; }
+button.primecore-search-options { flex-shrink: 0; height: 40px; min-width: 40px; border: 1.5px solid color-mix(in srgb, var(--primecore-accent) 80%, transparent); background: var(--background-primary); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; white-space: nowrap; transition: background 0.15s, color 0.15s, border-color 0.15s; touch-action: manipulation; }
+.primecore-options-icon { display: inline-flex; align-items: center; pointer-events: none; flex-shrink: 0; }
+.primecore-search-options-label { pointer-events: none; line-height: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.primecore-search-clear { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--background-primary); color: color-mix(in srgb, var(--primecore-accent) 55%, transparent); cursor: pointer; padding: 0; touch-action: manipulation; transition: color 0.15s, background 0.15s; }
+.primecore-button-icon { display: inline-flex; align-items: center; pointer-events: none; }
+.primecore-results { position: fixed; z-index: 9100; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); display: flex; overflow: hidden; min-width: 240px; }
+.primecore-results-inline { position: relative; z-index: auto; box-shadow: none; min-width: 0; }
+.primecore-results-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 14px; flex-shrink: 0; overflow-x: auto; background: var(--background-primary); border-bottom: 1px solid var(--background-modifier-border); }
+.primecore-toolbar-context { display: flex; align-items: center; min-width: 0; flex: 1 1 auto; overflow-x: auto; flex-wrap: nowrap; }
+.primecore-result-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+button.primecore-toolbar-action { width: 24px; height: 24px; border-radius: 6px; border: none; background: transparent; cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; transition: background 0.1s; color: var(--text-muted); }
+button.primecore-open-results-page { width: auto; gap: 4px; }
+
+/* Search options / 搜索选项 */
+.primecore-scope-menu { position: fixed; z-index: 9100; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); padding: 4px; display: flex; min-width: 160px; }
+.primecore-scope-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; cursor: pointer; color: var(--text-normal); font-size: 13px; transition: background 0.12s; }
+.primecore-scope-icon { display: inline-flex; align-items: center; color: var(--text-muted); }
+button.primecore-nav-action { width: 24px; height: 24px; border-radius: 50%; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text-muted); padding: 0; transition: background 0.12s; touch-action: manipulation; flex-shrink: 0; }
+.primecore-panel-header { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 7px; background: var(--background-primary); border-bottom: 1px solid var(--background-modifier-border); gap: 8px; z-index: 1; }
+.primecore-panel-heading { font-size: 11px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.primecore-section-label { padding: 6px 12px 4px; font-size: 10px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--background-modifier-border); }
+.primecore-options-panel { position: fixed; z-index: 9100; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.18); display: block; min-width: 240px; max-height: 480px; overflow-y: auto; padding: 0; }
+.primecore-panel-tabs { display: flex; gap: 2px; min-width: 0; }
+.primecore-option-grid { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; align-items: center; padding: 10px 14px; }
+.primecore-option-label { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.primecore-option-icon { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--text-muted); }
+.primecore-option-text { font-size: 13px; color: var(--text-normal); user-select: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.primecore-option-toggle { cursor: pointer; flex-shrink: 0; }
+.primecore-limit-control { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+input.primecore-result-limit { width: 54px; padding: 2px 6px; font-size: 12px; border-radius: 5px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); }
+select.primecore-preset-select { font-size: 12px; border: 1px solid var(--background-modifier-border); border-radius: 100px; background-color: var(--background-secondary); color: var(--text-normal); padding-inline-start: var(--dropdown-padding-start, 8px); padding-inline-end: var(--dropdown-padding-end, 28px); cursor: pointer; }
+
+/* Pagination and hits / 分页和匹配项 */
+.primecore-page-info { font-size: 11px; color: var(--text-muted); flex-grow: 1; text-align: center; white-space: nowrap; }
+button.primecore-page-nav { width: 30px; height: 30px; border-radius: 6px; }
+.primecore-hit-header { display: flex; align-items: center; gap: 6px; padding: 7px 14px; min-height: 36px; user-select: none; cursor: pointer; }
+.primecore-hit-chevron { flex-shrink: 0; color: var(--text-muted); transition: transform 0.15s; display: flex; align-items: center; }
+.primecore-entry-body { display: flex; flex-direction: column; flex: 1 1 0%; min-width: 0; }
+.primecore-hit-count { flex-shrink: 0; font-size: 10px; padding: 1px 5px; border-radius: 8px; background: var(--background-modifier-border); color: var(--text-muted); }
+.primecore-hit-list { display: flex; flex-direction: column; gap: 2px; padding: 0 14px 6px 14px; }
+.primecore-hit-snippet { font-size: 11px; color: var(--text-faint); padding: 3px 6px; border-radius: 4px; line-height: 1.4; cursor: pointer; transition: background 0.1s; }
+.primecore-summary-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 14px; min-height: 36px; }
+.primecore-summary-label { font-size: 13px; color: var(--text-normal); flex: 1; min-width: 0; }
+.primecore-summary-detail { font-size: 11px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex-shrink: 0; margin-left: 8px; max-width: 45%; text-align: right; }
+
+/* Web sources / 网络搜索源 */
+.primecore-chip-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; }
+button.primecore-source-choice { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 3px 10px; border-radius: 100px; border: 1px solid color-mix(in srgb, var(--primecore-accent) 35%, transparent); background: transparent; color: var(--text-muted); cursor: pointer; touch-action: manipulation; transition: background 0.15s, color 0.15s, border-color 0.15s; }
+button.primecore-operator { font-size: 12px; padding: 3px 10px; border-radius: 100px; border: 1px solid color-mix(in srgb, var(--primecore-accent) 40%, transparent); background: transparent; color: color-mix(in srgb, var(--primecore-accent) 70%, transparent); cursor: pointer; touch-action: manipulation; transition: background 0.15s, color 0.15s; }
+.primecore-operator-field { display: flex; align-items: center; gap: 4px; }
+input.primecore-site-input { width: 110px; font-size: 12px; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); }
+select.primecore-filetype-select { font-size: 12px; padding-inline-start: var(--dropdown-padding-start, 8px); padding-inline-end: var(--dropdown-padding-end, 28px); border-radius: 5px; border: 1px solid var(--background-modifier-border); background-color: var(--background-primary); color: var(--text-normal); cursor: pointer; }
+input.primecore-filetype-custom { display: inline-block; width: 80px; font-size: 12px; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--background-modifier-border); background: var(--background-primary); color: var(--text-normal); }
+.primecore-source-heading { display: flex; align-items: center; justify-content: space-between; }
+.primecore-source-label { pointer-events: none; }
+.primecore-source-edit { display: inline-flex; align-items: center; margin-left: 2px; color: color-mix(in srgb, var(--primecore-accent) 70%, transparent); cursor: pointer; }
+.primecore-source-remove { display: inline-flex; align-items: center; margin-left: 2px; color: var(--text-error); cursor: pointer; }
+button.primecore-source-add { font-size: 12px; padding: 3px 10px; border-radius: 100px; border: 1.5px dashed color-mix(in srgb, var(--primecore-accent) 40%, transparent); background: transparent; color: color-mix(in srgb, var(--primecore-accent) 70%, transparent); cursor: pointer; touch-action: manipulation; display: inline-flex; align-items: center; gap: 4px; transition: background 0.15s; }
+.primecore-source-editor { position: fixed; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); padding: 12px 14px; min-width: 200px; display: flex; flex-direction: column; gap: 8px; }
+input.primecore-source-field { font-size: 12px; padding: 4px 8px; border-radius: 5px; border: 1px solid var(--background-modifier-border); background: var(--background-secondary); color: var(--text-normal); outline: none; }
+.primecore-editor-buttons { display: flex; gap: 6px; justify-content: flex-end; }
+button.primecore-source-confirm { color: var(--primecore-accent); }
+
+/* State styling follows the control itself. / 由控件自身状态驱动样式。 */
+.primecore-record-show-all :is(.checkbox-container,.primecore-record-toggle-label) { cursor:pointer; }
+.primecore-record-show-all .checkbox-container { flex-shrink:0; margin:0; }
+.primecore-record-show-all.is-locked :is(.checkbox-container,.primecore-record-toggle-label) { cursor:default; }
+.primecore-record-show-all.is-locked .checkbox-container,
+input.primecore-record-date[readonly] { cursor:default; opacity:0.5; }
+input.primecore-result-limit:disabled { opacity:0.4; }
+button.primecore-nav-action:disabled { opacity:0.3; cursor:default; }
+button.primecore-page-apply:hover { opacity:0.85; }
+.primecore-pagination.is-sticky { position:sticky; }
+.primecore-hit-chevron.is-expanded { transform:rotate(90deg); }
+.primecore-results .primecore-active-row,
+.primecore-scope-item:hover,
+.primecore-hit-snippet:hover,
+button.primecore-trailing-action:hover,
+button.primecore-toolbar-action:hover,
+button.primecore-nav-action:enabled:hover { background:var(--background-modifier-hover); }
+button.primecore-trailing-action:hover { color:var(--text-normal); }
+button.primecore-search-options { color:var(--primecore-accent); }
+button:is(.primecore-search-options,.primecore-search-round:not(.primecore-ai-search-submit),.primecore-search-clear):hover { background:var(--background-secondary); }
+.primecore-input-row input.primecore-search-input:focus { border-color:var(--interactive-accent); }
+button.primecore-source-choice.primecore-engine { gap:5px; }
+button.primecore-source-choice[aria-pressed=false]:hover { background:color-mix(in srgb,var(--primecore-accent) 8%,transparent); }
+button.primecore-source-choice[aria-pressed=true] {
+  background:color-mix(in srgb,var(--primecore-accent) 15%,transparent);
+  color:var(--primecore-accent);
+  border-color:color-mix(in srgb,var(--primecore-accent) 70%,transparent);
+}
+.primecore-engine-favicon { inline-size:var(--primecore-favicon-size); block-size:var(--primecore-favicon-size); border-radius:3px; object-fit:contain; display:block; }
+
+/* Anchored and sheet coordinates are independent across resizes.
+ * 桌面定位与底部面板分别保存坐标，切换布局时不会混用。 */
+.primecore-results-body,.primecore-source-editor { overflow-y:auto; }
+.primecore-floating-search.is-sheet { top:var(--radar-sheet-top); left:12px; right:12px; width:auto; }
+.primecore-scope-menu,.primecore-options-panel,.primecore-anchored {
+  left:var(--radar-left,auto);
+  top:var(--radar-top,auto);
+  bottom:auto;
+}
+.primecore-scope-menu { flex-direction:column; }
+.primecore-anchored {
+  box-sizing:border-box;
+  min-width:0;
+  width:var(--radar-width);
+  max-height:var(--radar-max-height);
+}
+.primecore-search-layer.is-sheet {
+  top:auto;
+  left:var(--sheet-left);
+  right:var(--sheet-right);
+  bottom:var(--sheet-bottom);
+  min-width:0;
+  width:auto;
+  max-width:none;
+  max-height:var(--sheet-max-height);
+  border-radius:14px;
+}
+.primecore-icon-picker {
+  box-sizing:border-box;
+  min-width:0;
+  left:var(--picker-left,auto);
+  top:var(--picker-top,auto);
+  width:var(--picker-width,auto);
+  max-height:var(--picker-max-height,none);
+}
+.primecore-icon-picker.is-measuring { max-height:none; }
+.primecore-choice-menu { z-index:1000000; }
+body .modal-container.primecore-modal-above-layers,
+body.primecore-floating-open .modal-container.primecore-modal-above-layers { z-index:1000002; }
+
 /* Artwork is embedded from assets/search-radar.svg by the build. */
 button.primecore-search-options { border-radius: 100px; width: auto; max-width: 170px; padding-inline: 10px; overflow: hidden; }
 .primecore-search-options-label { display: inline-flex; align-items: center; }
@@ -315,7 +471,7 @@ button.primecore-sort-option { display: flex; width: 100%; justify-content: flex
 
 /* While the floating search is open, host modals/notices must stay above its backdrop. */
 body.primecore-floating-open .notice-container { z-index: 10000; }
-body.primecore-floating-open .modal-container:not(.primecore-floating-search-backdrop) { z-index: 10001; }
+body.primecore-floating-open .modal-container:not(.primecore-floating-search-backdrop,.primecore-modal-above-layers) { z-index: 10001; }
 
 /* Touch hints: reveal on hold and selection; ignore sticky tap hover.
  * 触控提示：长按与选中时显示，忽略触摸残留的 hover。 */

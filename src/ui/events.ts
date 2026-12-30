@@ -44,22 +44,6 @@ _executeSearch() {
             this._recordHistory();
         }
 
-_themeUpdate() {
-            if (this._input) {
-                this._syncInputBorder();
-                this._input.setCssStyles({color: "var(--text-normal)"});
-            }
-            [this._scopeBtn, this._goBtn].forEach(btn => {
-                if(btn===this._goBtn&&btn.hasClass('primecore-ai-search-submit'))return;
-                if (btn) {
-                    btn.setCssStyles({color: "var(--primecore-accent)"});
-                    btn.setCssStyles({borderColor: "color-mix(in srgb, var(--primecore-accent) 40%, transparent)"});
-                }
-            });
-            // 搜索选项按钮跟随主题色
-            if (this._contentToggleBtn) this._applyPanelBtnStyle(this._vaultPanelOpen);
-        }
-
 _bindEvents() {
             const document = this.container.ownerDocument;
             const window = document.defaultView;
@@ -96,8 +80,6 @@ _bindEvents() {
             if (this._clearBtn) {
                 this._listen(this._clearBtn, "mousedown",  (e) => e.preventDefault());
                 this.register(bindButtonActivation(this._clearBtn,()=>this._clearSearchInput()));
-                this._listen(this._clearBtn, "mouseenter", () => this._setSearchButtonBackground(this._clearBtn, true));
-                this._listen(this._clearBtn, "mouseleave", () => this._setSearchButtonBackground(this._clearBtn));
             }
 
             // 聚焦时始终展示历史记录；只有程序化聚焦（切模式、点历史项等）才抑制一次。
@@ -140,18 +122,14 @@ _bindEvents() {
                 this._hideDropdown();
                 this._applyScopeMenuPresentation();
                 if (this._bottomSheet) {
-                    this._scopeMenu.setCssStyles({ display: "flex", flexDirection: "column" });
+                    this._scopeMenu.show();
                     this._syncMask(true);
                     this._raiseFloat(this._scopeMenu);
                     return;
                 }
                 const inputRect = this._input.getBoundingClientRect();
-                this._scopeMenu.setCssStyles({
-                    top: (inputRect.bottom + 6) + "px",
-                    left: inputRect.left + "px",
-                    display: "flex",
-                    flexDirection: "column"
-                });
+                this._scopeMenu.show();
+                this._scopeMenu.setCssProps({'--radar-top':(inputRect.bottom+6)+'px','--radar-left':inputRect.left+'px'});
                 this._raiseFloat(this._scopeMenu);
                 this._startReposition();
             };
@@ -165,7 +143,6 @@ _bindEvents() {
                 // 触摸设备：先收起输入法，否则软键盘会盖住底部卡片
                 this._dismissKeyboard();
                 this._vaultPanelOpen = true;
-                this._applyPanelBtnStyle(true);
                 this._applyPanelPresentation();
                 // 与模式切换菜单、结果下拉互斥：任何布局下都不叠在一起
                 this._closeScopeMenu();
@@ -174,17 +151,13 @@ _bindEvents() {
                     this._refreshPanelForMode(this._mode);
                     this._syncMask(true);
                     this._raiseFloat(this._vaultSearchPanel);
-                    this._vaultSearchPanel.setCssStyles({display: "block"});
+                    this._vaultSearchPanel.show();
                     return;
                 }
                 const btnRect = this._contentToggleBtn.getBoundingClientRect();
                 // 与 _repositionFloats 保持一致：左缘对齐按钮左缘（避免出现一帧的右对齐闪烁）
-                this._vaultSearchPanel.setCssStyles({
-                    top:   (btnRect.bottom + 6) + "px",
-                    left:  btnRect.left + "px",
-                    right: "auto",
-                    display: "block"
-                });
+                this._vaultSearchPanel.show();
+                this._vaultSearchPanel.setCssProps({'--radar-top':(btnRect.bottom+6)+'px','--radar-left':btnRect.left+'px'});
                 this._refreshPanelForMode(this._mode);
                 this._raiseFloat(this._vaultSearchPanel);
                 this._startReposition();
@@ -193,14 +166,6 @@ _bindEvents() {
                 this._vaultPanelOpen ? this._closePanel() : _openPanel();
             };
             this.register(bindButtonActivation(this._contentToggleBtn,_togglePanel));
-            this._listen(this._contentToggleBtn, "mouseenter", () => {
-                // 悬停要比静息态(0.12)更亮，否则会越悬停越暗
-                this._setSearchButtonBackground(this._contentToggleBtn, true);
-            });
-            this._listen(this._contentToggleBtn, "mouseleave", () => {
-                this._applyPanelBtnStyle(this._vaultPanelOpen);
-            });
-            this._applyPanelBtnStyle(false);
 
             // scroll / resize：下拉和浮层跟随 pill 移动
             const _updateLayout = () => {
@@ -257,8 +222,8 @@ _bindEvents() {
             // All floating layers are owned by this component, not by the enclosing note.
             this._listen(document, "pointerdown", (e) => {
                 if(isDirectorySuggestion(e.target))return;
-                const target = e.target instanceof window.Node ? e.target : null;
-                if (!target)return;
+                const target = e.target as Node | null;
+                if (!target?.instanceOf(window.Node))return;
                 if (!ownsSearchTarget(this,target)) {
                     this._recordHistory();
                     this._hideDropdown();
@@ -267,11 +232,6 @@ _bindEvents() {
                 }
             },{capture:true,passive:true});
 
-            // 主题热更新
-            this._listen(window, "theme:apply", () => {
-                if (!this._wrap || !this._wrap.isConnected) return;
-                this._themeUpdate();
-            });
 
             // 切回本标签页时恢复结果：点击标签会触发外部 pointerdown 把下拉收起，而输入框
             // 可能仍保持焦点，focus 事件不会再触发，结果于是“消失”到下次输入为止。

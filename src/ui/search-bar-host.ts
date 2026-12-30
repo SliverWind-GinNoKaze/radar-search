@@ -255,8 +255,6 @@ export interface SearchBarHost extends Component, SearchBarFields {
   _frame(callback: (time: number) => void): number;
   _setIcon(el: HTMLElement, name: string, size?: number): void;
   _makeTouchHandler(action: (event: TouchEndEvent) => void, threshold?: number): TouchHandler;
-  _setSearchButtonBackground(button: HTMLElement, hovering?: boolean): void;
-  _syncInputBorder(): void;
 
   _openUrl(url: string): void;
   _openElementLink(target:string,external:boolean,sourcePath:string):void;
@@ -326,7 +324,6 @@ export interface SearchBarHost extends Component, SearchBarFields {
   _mkFloatHeader(container: HTMLElement, titleText: string, rightEl?: HTMLElement | null): HTMLElement;
   _mkSectionLabel(container: HTMLElement, text: string): HTMLElement;
   _buildVaultSearchPanel(): void;
-  _applyPanelBtnStyle(panelOpen: boolean): void;
   _switchPanelTab(tab: 'vault' | 'web'): void;
   _refreshPanelForMode(mode: SearchMode): void;
   _setSourceEnabled(key:SpecialSearchKey,value:boolean):Promise<void>;
@@ -435,7 +432,6 @@ export interface SearchBarHost extends Component, SearchBarFields {
 
   _clearSearchInput(): void;
   _executeSearch(): void;
-  _themeUpdate(): void;
   _bindEvents(): void;
 }
 

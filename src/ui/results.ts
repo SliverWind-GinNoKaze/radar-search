@@ -15,9 +15,7 @@ _mkPagerBar(parent: HTMLElement, opts: PagerOptions): HTMLElement | null {
             try {
                 const o = opts;
                 const bar = parent.createDiv({cls:'primecore-pagination',attr:{role:'navigation','aria-label':'结果分页'}});
-                bar.setCssStyles({
-                    position: o.sticky === false ? "static" : "sticky"
-                });
+                bar.toggleClass('is-sticky',o.sticky!==false);
 
                 // 每页条数（数字框 + 确认）
                 const sizeInput = createEl("input", { type: "number",cls:"primecore-page-size" });
@@ -30,11 +28,9 @@ _mkPagerBar(parent: HTMLElement, opts: PagerOptions): HTMLElement | null {
 
                 const checkBtn = createEl("button",{cls:"primecore-page-apply"});
                 const checkIconSpan = checkBtn.createSpan();
-                checkIconSpan.setCssStyles({ display: "inline-flex", alignItems: "center", pointerEvents: "none" });
+                checkIconSpan.addClass('primecore-button-icon');
                 this._setIcon(checkIconSpan, "check", 13);
                 checkBtn.setAttribute('aria-label','应用每页条数');
-                this._listen(checkBtn, "mouseenter", () => { checkBtn.setCssStyles({opacity: "0.85"}); });
-                this._listen(checkBtn, "mouseleave", () => { checkBtn.setCssStyles({opacity: "1"}); });
                 const _applySize = () => {
                     const n = Math.max(1, parseInt(sizeInput.value, 10) || o.pageSize || 8);
                     sizeInput.value = String(n);
@@ -49,10 +45,7 @@ _mkPagerBar(parent: HTMLElement, opts: PagerOptions): HTMLElement | null {
                 // 页码信息：当前页是可编辑的数字框，可直接跳页。
                 // Page info: the current page is an editable number input.
                 const infoEl = bar.createSpan({cls:'primecore-page-info'});
-                infoEl.setCssStyles({
-                    fontSize: "11px", color: "var(--text-muted)",
-                    flexGrow: "1", textAlign: "center", whiteSpace: "nowrap"
-                });
+                infoEl.addClass('primecore-page-info');
                 infoEl.createSpan({text:"第"});
                 const pageInput=createEl("input",{type:"number",cls:"primecore-page-number"});
                 pageInput.value=String(o.page);
@@ -79,15 +72,11 @@ _mkPagerBar(parent: HTMLElement, opts: PagerOptions): HTMLElement | null {
                 infoEl.createSpan({text:`/ ${o.totalPages} 页`});
 
                 // 上一页 / 下一页（复用 _mkNavBtn 圆形按钮）
-                const prevBtn = this._mkNavBtn("chevron-left");prevBtn.addClass("primecore-page-nav");prevBtn.setCssStyles({width:"30px",height:"30px",borderRadius:"6px"});
-                const nextBtn = this._mkNavBtn("chevron-right");nextBtn.addClass("primecore-page-nav");nextBtn.setCssStyles({width:"30px",height:"30px",borderRadius:"6px"});
+                const prevBtn = this._mkNavBtn("chevron-left");prevBtn.addClass("primecore-page-nav");
+                const nextBtn = this._mkNavBtn("chevron-right");nextBtn.addClass("primecore-page-nav");
                 prevBtn.setAttribute('aria-label','上一页');nextBtn.setAttribute('aria-label','下一页');
                 prevBtn.disabled = o.page <= 1;
                 nextBtn.disabled = o.page >= o.totalPages;
-                prevBtn.setCssStyles({opacity: prevBtn.disabled ? "0.3" : "1"});
-                nextBtn.setCssStyles({opacity: nextBtn.disabled ? "0.3" : "1"});
-                prevBtn.setCssStyles({cursor: prevBtn.disabled ? "default" : "pointer"});
-                nextBtn.setCssStyles({cursor: nextBtn.disabled ? "default" : "pointer"});
                 // stopPropagation 必不可少：翻页会重建下拉内容，节点在处理中脱离文档时，
                 // 文档级「点击外部关闭」会误判为外部点击而收起下拉
                 const prevHandler = this._makeTouchHandler((e) => { e.stopPropagation(); e.preventDefault(); if (!prevBtn.disabled && o.onPrev) o.onPrev(); });
@@ -223,46 +212,28 @@ _renderDropdown(groups: SearchGroup[]): void {
                     } else if (item.hits) {
                         // ── 可折叠内容命中组 ───────────────────────────────────
                         const headerRow = itemEl.createDiv();
-                        headerRow.setCssStyles({
-                            display: "flex", alignItems: "center", gap: "6px",
-                            padding: "7px 14px", minHeight: "36px", userSelect: "none", cursor: "pointer"
-                        });
+                        headerRow.addClass('primecore-hit-header');
                         // 文件类型图标（内容匹配组：两行标题 + 下方可展开的内容块）
                         if (item.icon) {
                             const fileIconEl = headerRow.createSpan();
-                            fileIconEl.setCssStyles({
-                                display: "inline-flex", alignItems: "center", flexShrink: "0",
-                                color: "var(--text-muted)", width: "16px"
-                            });
+                            fileIconEl.addClass('primecore-entry-icon');
                             this._setIcon(fileIconEl, item.icon, 13);
                         }
                         const chevronEl = headerRow.createSpan();
                         this._setIcon(chevronEl, "chevron-right", 12);
-                        chevronEl.setCssStyles({
-                            flexShrink: "0", color: "var(--text-muted)",
-                            transition: "transform 0.15s", display: "flex", alignItems: "center"
-                        });
+                        chevronEl.addClass('primecore-hit-chevron');
                         // 与其它条目一致：上行文件名、下行路径；下方仍保留可展开的内容块
                         const contentColEl = headerRow.createDiv();
-                        contentColEl.setCssStyles({
-                            display: "flex", flexDirection: "column", flex: "1 1 0%", minWidth: "0"
-                        });
+                        contentColEl.addClass('primecore-entry-body');
                         const labelEl = contentColEl.createSpan({cls:'primecore-result-title-text'});
-                        labelEl.setCssStyles({
-                            fontSize: "13px", color: "var(--text-normal)",
-                        });
+                        labelEl.addClass('primecore-entry-label');
                         this._highlightText(labelEl, item.label, item.terms);
                         renderResultDetails(contentColEl, item);
                         const badgeEl = headerRow.createSpan({ text: `${item.hits.length}` });
-                        badgeEl.setCssStyles({
-                            flexShrink: "0", fontSize: "10px", padding: "1px 5px",
-                            borderRadius: "8px", background: "var(--background-modifier-border)", color: "var(--text-muted)"
-                        });
+                        badgeEl.addClass('primecore-hit-count');
                         const hitsContainer = itemEl.createDiv();
-                        hitsContainer.setCssStyles({
-                            // 左内边距对齐标题列起点：header 左 14 + 图标 16 + 间距 6 + chevron 12 + 间距 6
-                            display: "none", flexDirection: "column", gap: "2px", padding:"0 14px 6px 14px"
-                        });
+                        hitsContainer.addClass('primecore-hit-list');
+                        hitsContainer.hide();
                         // Build snippet rows only on first expand; collapsed groups stay cheap.
                         // 首次展开时才创建摘要行；折叠状态不生成 DOM。
                         let _expanded = item.hits.some(hit=>hit.markdown)?this._markdownExpanded:this._contentAllExpanded;
@@ -277,12 +248,7 @@ _renderDropdown(groups: SearchGroup[]): void {
                                     renderMarkdownHit(hitsContainer,snippet,item.terms||[],this._richPreview,item.path||'',openMatch,(target,external)=>this._openElementLink(target,external,item.path||''));continue;
                                 }
                                 const snippetEl = hitsContainer.createDiv({cls:'primecore-result-title-text'});
-                                snippetEl.setCssStyles({
-                                    fontSize: "11px", color: "var(--text-faint)", padding: "3px 6px",
-                                    borderRadius: "4px", lineHeight: "1.4", cursor: "pointer", transition: "background 0.1s"
-                                });
-                                this._listen(snippetEl, "mouseenter", () => { snippetEl.setCssStyles({background: "var(--background-modifier-hover)"}); });
-                                this._listen(snippetEl, "mouseleave", () => { snippetEl.setCssStyles({background: "transparent"}); });
+                                snippetEl.addClass('primecore-hit-snippet');
                                 // Sequence number on the left of the line label; prominent accent badge.
                                 // 每个内容块在行号左侧标注序号，使用醒目的强调色圆形徽标。
                                 contentNumber++;
@@ -301,8 +267,8 @@ _renderDropdown(groups: SearchGroup[]): void {
                         const _setExpanded = (value: boolean) => {
                             _expanded = value;
                             if (_expanded) _buildHits();
-                            hitsContainer.setCssStyles({display: _expanded ? "flex" : "none"});
-                            chevronEl.setCssStyles({transform: _expanded ? "rotate(90deg)" : ""});
+                            hitsContainer.toggle(_expanded);
+                            chevronEl.toggleClass('is-expanded',_expanded);
                         };
                         const _toggle = (e: {stopPropagation(): void}) => { e.stopPropagation(); _setExpanded(!_expanded); this._syncContentExpandButton(); };
                         this._contentHitControls.push({setExpanded:_setExpanded,isExpanded:()=>_expanded});
@@ -321,11 +287,7 @@ _renderDropdown(groups: SearchGroup[]): void {
                         this._listen(itemEl, "click", () => { item.action(); if(!item.keepOpen)this._hideDropdown(); });
                     } else if (item.twoLine) {
                         // ── 双行条目（命令面板等）：前置图标 + 主标题 + 副标题 + 可选行尾按钮 ──
-                        itemEl.setCssStyles({
-                            display: "flex", flexDirection: "row", alignItems: "center", gap: "8px",
-                            padding: "7px 14px", cursor: "pointer",
-                            transition: "background 0.1s", minHeight: "36px", background: "transparent"
-                        });
+                        itemEl.addClass('primecore-entry-row');
                         if (item.icon) {
                             const iconWrapEl = itemEl.createSpan();
                             if (item.iconTitle) {
@@ -333,22 +295,15 @@ _renderDropdown(groups: SearchGroup[]): void {
                                 iconWrapEl.setAttribute('role', 'img');
                                 iconWrapEl.setAttribute('aria-label', item.iconTitle);
                             }
-                            iconWrapEl.setCssStyles({
-                                display: "inline-flex", alignItems: "center", flexShrink: "0",
-                                color: "var(--text-muted)", width: "16px"
-                            });
+                            iconWrapEl.addClass('primecore-entry-icon');
                             this._setIcon(iconWrapEl, item.icon, 13);
                         }
                         const contentEl = itemEl.createDiv();
-                        contentEl.setCssStyles({
-                            display: "flex", flexDirection: "column", flex: "1 1 0%", minWidth: "0"
-                        });
+                        contentEl.addClass('primecore-entry-body');
                         const titleRow = contentEl.createDiv({cls: 'primecore-result-title'});
                         if (item.alias) titleRow.createSpan({cls: 'tag primecore-alias-pill', text: 'Alias'});
                         const labelEl = titleRow.createSpan({cls: 'primecore-result-title-text'});
-                        labelEl.setCssStyles({
-                            fontSize: "13px", color: "var(--text-normal)",
-                        });
+                        labelEl.addClass('primecore-entry-label');
                         const fileType=fileTypeLabel(item.path);
                         if(fileType)labelEl.createSpan({cls:"primecore-file-type",text:fileType});
                         if (item.terms) { this._highlightText(labelEl, item.label, item.terms); } else { labelEl.appendText(item.label); }
@@ -363,24 +318,13 @@ _renderDropdown(groups: SearchGroup[]): void {
                         this._listen(itemEl, "click", () => { item.action(); if(!item.keepOpen)this._hideDropdown(); });
                     } else {
                         // ── 普通 item ──────────────────────────────────────────
-                        itemEl.setCssStyles({
-                            display: "flex", alignItems: "center",
-                            justifyContent: "space-between",
-                            padding: "7px 14px", minHeight: "36px"
-                        });
+                        itemEl.addClass('primecore-summary-row');
                         const labelEl = itemEl.createSpan({cls:'primecore-result-title-text'});
-                        labelEl.setCssStyles({
-                            fontSize: "13px", color: "var(--text-normal)",
-                            flex: "1", minWidth: "0"
-                        });
+                        labelEl.addClass('primecore-summary-label');
                         if (item.terms) { this._highlightText(labelEl, item.label, item.terms); } else { labelEl.appendText(item.label); }
                         if (item.sub) {
                             const subEl = itemEl.createSpan();
-                            subEl.setCssStyles({
-                                fontSize: "11px", color: "var(--text-faint)",
-                                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
-                                flexShrink: "0", marginLeft: "8px", maxWidth: "45%", textAlign: "right"
-                            });
+                            subEl.addClass('primecore-summary-detail');
                             subEl.appendText(item.sub);
                             subEl.title = item.sub;   // 截断时悬停可看全文
                         }
@@ -434,13 +378,13 @@ _syncContentExpandButton(): void {
             if (!button) return;
             const count = this._contentHitControls.length;
             if (!count) {
-                button.setCssStyles({display: 'none'});
+                button.hide();
                 return;
             }
             const allExpanded = this._contentHitControls.every(control => control.isExpanded());
             this._contentAllExpanded = allExpanded;
             if(this._resultCategory==='markdown')this._markdownExpanded=allExpanded;
-            button.setCssStyles({display: 'flex'});
+            button.show();
             const icon = allExpanded
                 ? (getIcon('fold-vertical') ? 'fold-vertical' : 'chevrons-up-down')
                 : (getIcon('unfold-vertical') ? 'unfold-vertical' : 'chevrons-down-up');
@@ -455,17 +399,17 @@ _setActive(idx: number): void {
             this._clearActiveAll();
             this._activeIdx = idx;
             if (this._itemEls[idx]) {
-                this._itemEls[idx].setCssStyles({background: "var(--background-modifier-hover)"});
+                this._itemEls[idx].addClass('primecore-active-row');
             }
         }
 
 _clearActive(idx: number): void {
             if (this._activeIdx === idx) this._activeIdx = -1;
-            if (this._itemEls[idx]) this._itemEls[idx].setCssStyles({background: "transparent"});
+            if (this._itemEls[idx]) this._itemEls[idx].removeClass('primecore-active-row');
         }
 
 _clearActiveAll(): void {
-            this._itemEls.forEach(el => { el.setCssStyles({background: "transparent"}); });
+            this._itemEls.forEach(el => { el.removeClass('primecore-active-row'); });
             this._activeIdx = -1;
         }
 

@@ -131,10 +131,10 @@ export async function requestAiSearch(source:AiSourceView,query:string):Promise<
     if(error instanceof Error&&/返回 \d{3}/.test(error.message))throw error;
     if(error instanceof Error&&/请先在设置/.test(error.message))throw error;
     const message=error instanceof Error?error.message:String(error);
-    if(/net::|ERR_|Failed to fetch|NetworkError/i.test(message))throw new Error('网络连接失败：请检查网络或代理后重试。');
-    if(/\b(401|403)\b/.test(message))throw new Error('API Key 无效或没有权限，请在 AI 设置中更新。');
-    if(/\b429\b/.test(message))throw new Error('请求过于频繁或免费额度已用尽，请稍后重试或更换平台。');
-    throw new Error(`${AI_PROVIDERS[provider].label} 请求失败：${message}`);
+    if(/net::|ERR_|Failed to fetch|NetworkError/i.test(message))throw new Error('网络连接失败：请检查网络或代理后重试。',{cause:error});
+    if(/\b(401|403)\b/.test(message))throw new Error('API Key 无效或没有权限，请在 AI 设置中更新。',{cause:error});
+    if(/\b429\b/.test(message))throw new Error('请求过于频繁或免费额度已用尽，请稍后重试或更换平台。',{cause:error});
+    throw new Error(`${AI_PROVIDERS[provider].label} 请求失败：${message}`,{cause:error});
   }
 }
 

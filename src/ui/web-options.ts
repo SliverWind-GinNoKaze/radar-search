@@ -73,10 +73,7 @@ _renderAiSourceChips():void {
             for(const source of sources){
                 const selected=activeIds===null||activeIds.includes(source.id);
                 const chip=row.createEl('button',{cls:'primecore-engine primecore-ai-source-chip',attr:{type:'button','aria-pressed':String(selected)}});
-                chip.setCssStyles({display:'inline-flex',alignItems:'center',gap:'5px',fontSize:'12px',padding:'3px 10px',borderRadius:'100px',
-                    border:'1px solid color-mix(in srgb, var(--primecore-accent) 35%, transparent)',
-                    background:selected?'color-mix(in srgb, var(--primecore-accent) 15%, transparent)':'transparent',
-                    color:selected?'var(--primecore-accent)':'var(--text-muted)',cursor:'pointer',touchAction:'manipulation'});
+                chip.addClass('primecore-source-choice');
                 const icon=chip.createSpan({cls:'primecore-engine-icon',attr:{'aria-hidden':'true'}});
                 this._setIcon(icon,'sparkles',13);
                 chip.createSpan({text:source.name});
@@ -180,30 +177,21 @@ _syncAiOptionsSection():void {
 _buildWebOptionsSection(container: HTMLElement): void {
             const _mkGrid = (parent: HTMLElement) => {
                 const g = parent.createDiv();
-                g.setCssStyles({
-                    display: "grid",
-                    gridTemplateColumns: "1fr auto",
-                    gap: "8px 14px",
-                    alignItems: "center",
-                    padding: "10px 14px"
-                });
+                g.addClass('primecore-option-grid');
                 return g;
             };
             // 行：可选图标 + 标签 + 控件（图标沿用面板既有的 13px 尺度）
             // Row: optional icon + label + control (icon follows the panel's existing 13px scale).
             const _row = (grid: HTMLElement, labelText: string, controlEl: HTMLElement, iconName: string | undefined = undefined) => {
                 const wrap = grid.createSpan();
-                wrap.setCssStyles({ display: "inline-flex", alignItems: "center", gap: "7px", minWidth: "0" });
+                wrap.addClass('primecore-option-label');
                 if (iconName) {
                     const ic = wrap.createSpan();
-                    ic.setCssStyles({ display: "inline-flex", alignItems: "center", flexShrink: "0", color: "var(--text-muted)" });
+                    ic.addClass('primecore-option-icon');
                     this._setIcon(ic, iconName, 13);
                 }
                 const lbl = wrap.createSpan({ text: labelText });
-                lbl.setCssStyles({
-                    fontSize: "13px", color: "var(--text-normal)", userSelect: "none",
-                    overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"
-                });
+                lbl.addClass('primecore-option-text');
                 grid.appendChild(controlEl);
             };
 
@@ -232,9 +220,7 @@ _buildWebOptionsSection(container: HTMLElement): void {
             // ── Section 0：搜索引擎选择器（需求3）──────────────────────────
             this._mkSectionLabel(container, "搜索引擎");
             const engineRow = container.createDiv();
-            engineRow.setCssStyles({
-                display: "flex", flexWrap: "wrap", gap: "6px", padding: "10px 14px"
-            });
+            engineRow.addClass('primecore-chip-row');
             this._engineRowEl = engineRow;
             this._engineChipEls.clear();
 
@@ -242,14 +228,7 @@ _buildWebOptionsSection(container: HTMLElement): void {
             enabledEngines.forEach(eng => {
                 const chip = engineRow.createEl("button");
                 chip.addClass('primecore-engine');
-                chip.setCssStyles({
-                    display: "inline-flex", alignItems: "center", gap: "5px",
-                    fontSize: "12px", padding: "3px 10px", borderRadius: "100px",
-                    border: "1px solid color-mix(in srgb, var(--primecore-accent) 35%, transparent)",
-                    background: "transparent", color: "var(--text-muted)",
-                    cursor: "pointer", touchAction: "manipulation",
-                    transition: "background 0.15s, color 0.15s, border-color 0.15s"
-                });
+                chip.addClass('primecore-source-choice');
                 const engineIcon=chip.createSpan({cls:'primecore-engine-icon',attr:{'aria-hidden':'true'}});
                 applyEngineFavicon(engineIcon,eng,14,()=>this._setIcon(engineIcon,'globe',13));
                 chip.createSpan({cls:'primecore-engine-name',text:eng.name});
@@ -281,12 +260,6 @@ _buildWebOptionsSection(container: HTMLElement): void {
                 this._listen(chip, "touchstart", engineChipHandler.onTouchStart, { passive: true });
                 this._listen(chip, "touchend", engineChipHandler.onTouchEnd);
                 this._listen(chip, "click", _toggleEngine);
-                this._listen(chip, "mouseenter", () => {
-                    if (this._activeEngineIds!==null&&!this._activeEngineIds.includes(eng.id)) chip.setCssStyles({background: "color-mix(in srgb, var(--primecore-accent) 8%, transparent)"});
-                });
-                this._listen(chip, "mouseleave", () => {
-                    if (this._activeEngineIds!==null&&!this._activeEngineIds.includes(eng.id)) chip.setCssStyles({background: "transparent"});
-                });
             });
             this._refreshEngineChips();
 
@@ -296,13 +269,7 @@ _buildWebOptionsSection(container: HTMLElement): void {
             // 精确匹配 chip
             const _chipBtn = (label: string, applyFn: () => void) => {
                 const btn = createEl("button");
-                btn.setCssStyles({
-                    fontSize: "12px", padding: "3px 10px", borderRadius: "100px",
-                    border: "1px solid color-mix(in srgb, var(--primecore-accent) 40%, transparent)",
-                    background: "transparent", color: "color-mix(in srgb, var(--primecore-accent) 70%, transparent)",
-                    cursor: "pointer", touchAction: "manipulation",
-                    transition: "background 0.15s, color 0.15s"
-                });
+                btn.addClass('primecore-operator');
                 btn.textContent = label;
                 const chipBtnHandler = this._makeTouchHandler(applyFn);
                 this._listen(btn, "touchstart", chipBtnHandler.onTouchStart, { passive: true });
@@ -316,13 +283,9 @@ _buildWebOptionsSection(container: HTMLElement): void {
 
             // site: 带输入框
             const siteCtrl = createDiv();
-            siteCtrl.setCssStyles({ display: "flex", alignItems: "center", gap: "4px" });
+            siteCtrl.addClass('primecore-operator-field');
             const siteInput = siteCtrl.createEl("input", { type: "text" });
-            siteInput.setCssStyles({
-                width: "110px", fontSize: "12px", padding: "2px 6px",
-                borderRadius: "5px", border: "1px solid var(--background-modifier-border)",
-                background: "var(--background-primary)", color: "var(--text-normal)"
-            });
+            siteInput.addClass('primecore-site-input');
             siteInput.placeholder = "example.com";
             this._listen(siteInput, "mousedown",  (e) => e.stopPropagation());
             this._listen(siteInput, "touchstart", (e) => e.stopPropagation(), { passive: true });
@@ -335,30 +298,23 @@ _buildWebOptionsSection(container: HTMLElement): void {
 
             // filetype: select + 自定义输入框
             const ftWrap = createDiv();
-            ftWrap.setCssStyles({ display: "flex", alignItems: "center", gap: "4px" });
+            ftWrap.addClass('primecore-operator-field');
             const ftSelect = ftWrap.createEl("select",{cls:'dropdown'});
-            ftSelect.setCssStyles({
-                fontSize: "12px", paddingInlineStart: "var(--dropdown-padding-start, 8px)",paddingInlineEnd:"var(--dropdown-padding-end, 28px)", borderRadius: "5px",
-                border: "1px solid var(--background-modifier-border)",
-                backgroundColor: "var(--background-primary)", color: "var(--text-normal)", cursor: "pointer"
-            });
+            ftSelect.addClass('primecore-filetype-select');
             [["", "无"], ["pdf", "PDF"], ["doc", "DOC"], ["xls", "XLS"], ["ppt", "PPT"], ["txt", "TXT"], ["custom", "自定义"]].forEach(([v, t]) => {
                 ftSelect.createEl("option", { value: v, text: t });
             });
             // 自定义输入框（初始隐藏）
             const ftCustomInput = ftWrap.createEl("input", { type: "text" });
-            ftCustomInput.setCssStyles({
-                display: "none", width: "80px", fontSize: "12px", padding: "2px 6px",
-                borderRadius: "5px", border: "1px solid var(--background-modifier-border)",
-                background: "var(--background-primary)", color: "var(--text-normal)"
-            });
+            ftCustomInput.addClass('primecore-filetype-custom');
+            ftCustomInput.hide();
             ftCustomInput.placeholder = "Filetype";
             this._listen(ftCustomInput, "mousedown",  e => e.stopPropagation());
             this._listen(ftCustomInput, "touchstart", e => e.stopPropagation(), { passive: true });
             this._listen(ftSelect, "mousedown", e => e.stopPropagation());
             this._listen(ftSelect, "change", () => {
                 const isCustom = ftSelect.value === "custom";
-                ftCustomInput.setCssStyles({display: isCustom ? "inline-block" : "none"});
+                ftCustomInput.toggle(isCustom);
                 if (!isCustom) this._applyWebOperator("filetype", ftSelect.value);
             });
             const _applyFtCustom = () => {
@@ -375,7 +331,7 @@ _buildWebOptionsSection(container: HTMLElement): void {
             // ── 信息源（配置驱动 + 编辑模式）──────────────────────────────
             const sourceSectionLabel = this._mkSectionLabel(container, "信息源");
             // section label 行右侧加编辑开关按钮
-            sourceSectionLabel.setCssStyles({ display: "flex", alignItems: "center", justifyContent: "space-between" });
+            sourceSectionLabel.addClass('primecore-source-heading');
             this._sourceEditBtnEl = this._mkNavBtn("pencil", 13);
             this._sourceEditBtnEl.title = "编辑信息源";
             const sourceEditHandler = this._makeTouchHandler(() => this._toggleSourceEditMode());
@@ -385,9 +341,7 @@ _buildWebOptionsSection(container: HTMLElement): void {
             sourceSectionLabel.appendChild(this._sourceEditBtnEl);
 
             const sourceRow = container.createDiv();
-            sourceRow.setCssStyles({
-                display: "flex", flexWrap: "wrap", gap: "6px", padding: "10px 14px"
-            });
+            sourceRow.addClass('primecore-chip-row');
             this._webSourceRowEl = sourceRow;
             this._renderSourceChips(sourceRow);
             // Interacting with any web option switches the result bar to the web category.
@@ -403,9 +357,6 @@ _refreshEngineChips() {
             this._engineChipEls.forEach((chip, id) => {
                 const isActive = this._activeEngineIds===null||this._activeEngineIds.includes(id);
                 chip.setAttribute('aria-pressed',String(isActive));
-                chip.setCssStyles({background: isActive ? "color-mix(in srgb, var(--primecore-accent) 15%, transparent)" : "transparent"});
-                chip.setCssStyles({color: isActive ? "var(--primecore-accent)"        : "var(--text-muted)"});
-                chip.setCssStyles({borderColor: isActive ? "color-mix(in srgb, var(--primecore-accent) 70%, transparent)"  : "color-mix(in srgb, var(--primecore-accent) 35%, transparent)"});
             });
             if(this._mode==='web'&&this._contentToggleLabelEl)this._contentToggleLabelEl.setText(this.cfg.engines.find(engine=>engine.id===this._activeWebEngine()?.id)?.name||'搜索选项');
             this._applyOptionsIcon();
@@ -427,24 +378,14 @@ _renderSourceChips(row: HTMLElement): void {
 
             this.cfg.webSources.forEach((src, idx) => {
                 const chip = row.createEl("button");
-                chip.setCssStyles({
-                    fontSize: "12px", padding: "3px 10px", borderRadius: "100px",
-                    border: "1px solid color-mix(in srgb, var(--primecore-accent) 35%, transparent)",
-                    background: "transparent", color: "var(--text-muted)",
-                    cursor: "pointer", touchAction: "manipulation",
-                    display: "inline-flex", alignItems: "center", gap: "4px",
-                    transition: "background 0.15s, color 0.15s, border-color 0.15s"
-                });
+                chip.addClass('primecore-source-choice');
 
                 const labelSpan = chip.createSpan({ text: src.label });
-                labelSpan.setCssStyles({ pointerEvents: "none" });
+                labelSpan.addClass('primecore-source-label');
 
                 if (this._webEditMode) {
                     const editIconSpan = chip.createSpan();
-                    editIconSpan.setCssStyles({
-                        display: "inline-flex", alignItems: "center",
-                        marginLeft: "2px", color: "color-mix(in srgb, var(--primecore-accent) 70%, transparent)", cursor: "pointer"
-                    });
+                    editIconSpan.addClass('primecore-source-edit');
                     this._setIcon(editIconSpan, "pencil", 11);
                     const editHandler = this._makeTouchHandler((e) => {
                         e.stopPropagation();
@@ -458,10 +399,7 @@ _renderSourceChips(row: HTMLElement): void {
                     });
 
                     const delIconSpan = chip.createSpan();
-                    delIconSpan.setCssStyles({
-                        display: "inline-flex", alignItems: "center",
-                        marginLeft: "2px", color: "var(--text-error)", cursor: "pointer"
-                    });
+                    delIconSpan.addClass('primecore-source-remove');
                     this._setIcon(delIconSpan, "x", 11);
                     const delHandler = this._makeTouchHandler((e) => {
                         e.stopPropagation();
@@ -477,9 +415,7 @@ _renderSourceChips(row: HTMLElement): void {
                     const _applySource = () => {
                         this._applyWebOperator("site", src.domain);
                         const isActive = this._input.value.includes(`site:${src.domain}`);
-                        chip.setCssStyles({background: isActive ? "color-mix(in srgb, var(--primecore-accent) 15%, transparent)" : "transparent"});
-                        chip.setCssStyles({color: isActive ? "var(--primecore-accent)"        : "var(--text-muted)"});
-                        chip.setCssStyles({borderColor: isActive ? "color-mix(in srgb, var(--primecore-accent) 70%, transparent)"  : "color-mix(in srgb, var(--primecore-accent) 35%, transparent)"});
+                        chip.setAttribute('aria-pressed',String(isActive));
                     };
                     const applyHandler = this._makeTouchHandler(_applySource);
                     this._listen(chip, "touchstart", applyHandler.onTouchStart, { passive: true });
@@ -490,16 +426,9 @@ _renderSourceChips(row: HTMLElement): void {
 
             if (this._webEditMode) {
                 const addBtn = row.createEl("button");
-                addBtn.setCssStyles({
-                    fontSize: "12px", padding: "3px 10px", borderRadius: "100px",
-                    border: "1.5px dashed color-mix(in srgb, var(--primecore-accent) 40%, transparent)",
-                    background: "transparent", color: "color-mix(in srgb, var(--primecore-accent) 70%, transparent)",
-                    cursor: "pointer", touchAction: "manipulation",
-                    display: "inline-flex", alignItems: "center", gap: "4px",
-                    transition: "background 0.15s"
-                });
+                addBtn.addClass('primecore-source-add');
                 const addIconSpan = addBtn.createSpan();
-                addIconSpan.setCssStyles({ display: "inline-flex", alignItems: "center", pointerEvents: "none" });
+                addIconSpan.addClass('primecore-button-icon');
                 this._setIcon(addIconSpan, "plus", 12);
                 addBtn.addClass('primecore-hover-action');addBtn.setAttribute('aria-label','添加信息源');
                 addBtn.createSpan({cls:'primecore-action-label',text:'添加'});
@@ -515,7 +444,6 @@ _positionSourceEditor() {
             const anchor = this._sourceEditorAnchor;
             if (!editor?.isConnected || !anchor?.isConnected) {sourceEditors.get(this)?.();return;}
             positionFloatingElement(editor,anchor.getBoundingClientRect(),Math.max(editor.offsetWidth||220,220),editor.scrollHeight||120);
-            editor.setCssStyles({overflowY:'auto'});
         }
 
 _closeSourceEditor():void {sourceEditors.get(this)?.();}
@@ -530,19 +458,7 @@ _openSourceEditor(src: WebSource | null, idx: number, anchorEl: HTMLElement, row
             this._sourceEditor = editorEl;
             editorEl.setAttribute("data-sb-source-editor", "1");
             editorEl.setAttribute("data-sb-float", "1");
-            editorEl.setCssStyles({
-                position: "fixed",
-                zIndex: String(9200 + (++this._zCounter)),
-                background: "var(--background-primary)",
-                border: "1px solid var(--background-modifier-border)",
-                borderRadius: "10px",
-                boxShadow: "0 6px 20px rgba(0,0,0,0.2)",
-                padding: "12px 14px",
-                minWidth: "200px",
-                display: "flex",
-                flexDirection: "column",
-                gap: "8px"
-            });
+            editorEl.setCssStyles({zIndex: String(9200 + (++this._zCounter))});
 
             this._sourceEditorAnchor = anchorEl;
             const close=()=>this.removeChild(owner);
@@ -560,11 +476,7 @@ _openSourceEditor(src: WebSource | null, idx: number, anchorEl: HTMLElement, row
 
             const _mkInput = (placeholder: string, value: string) => {
                 const inp = editorEl.createEl("input", { type: "text" });
-                inp.setCssStyles({
-                    fontSize: "12px", padding: "4px 8px",
-                    borderRadius: "5px", border: "1px solid var(--background-modifier-border)",
-                    background: "var(--background-secondary)", color: "var(--text-normal)", outline: "none"
-                });
+                inp.addClass('primecore-source-field');
                 inp.placeholder = placeholder;
                 inp.setAttribute('aria-label',placeholder);
                 inp.value = value || "";
@@ -579,7 +491,7 @@ _openSourceEditor(src: WebSource | null, idx: number, anchorEl: HTMLElement, row
             const status=editorEl.createDiv({cls:'setting-item-description',attr:{role:'status','aria-live':'polite'}});
 
             const btnRow = editorEl.createDiv();
-            btnRow.setCssStyles({ display: "flex", gap: "6px", justifyContent: "flex-end" });
+            btnRow.addClass('primecore-editor-buttons');
 
             const cancelBtn = this._mkNavBtn("x", 13);
             cancelBtn.title = "取消";
@@ -589,7 +501,7 @@ _openSourceEditor(src: WebSource | null, idx: number, anchorEl: HTMLElement, row
             const confirmBtn = this._mkNavBtn("check", 13);
             confirmBtn.title = "确认";
             confirmBtn.setAttribute('aria-label','确认');
-            confirmBtn.setCssStyles({color: "var(--primecore-accent)"});
+            confirmBtn.addClass('primecore-source-confirm');
             let saving=false;
             const _confirm = async() => {
                 if(saving||this._disposed||!editorEl.isConnected)return;

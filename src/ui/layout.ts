@@ -20,15 +20,15 @@ _applyFloatingSearchShell() {
             const container = this.container;
             if (!container?.classList?.contains('primecore-floating-search')) return;
             try {
-                if (this._isSheetLayout()) {
+                const sheet=this._isSheetLayout();
+                container.toggleClass('is-sheet',sheet);
+                if (sheet) {
                     const win = container.ownerDocument.defaultView;
                     const safeTop = parseFloat(win.getComputedStyle(container.ownerDocument.documentElement).getPropertyValue('--safe-area-inset-top')) || 0;
                     const top = (win.visualViewport?.offsetTop || 0) + safeTop + 8;
                     // Phones: full-width top sheet; results open below the input instead of
                     // being squeezed into the space above it. / 手机端改为顶部全宽，结果在输入框下方展开。
-                    container.setCssStyles({top: top + "px", left: "12px", right: "12px", width: "auto"});
-                } else {
-                    container.setCssStyles({top: "30%", left: "15%", right: "auto", width: "70%"});
+                    container.setCssProps({'--radar-sheet-top':top+'px'});
                 }
             } catch (e) {
                 this._log("error", "[SearchBar] 浮动搜索定位失败:", e);
@@ -54,19 +54,7 @@ _buildPanelMask() {
             try {
                 this._panelMask = document.body.createDiv({cls:'primecore-panel-mask'});
                 this._panelMask.setAttribute("data-sb-float", "1");
-                this._panelMask.setCssStyles({
-                    position: "fixed",
-                    top: "0",
-                    left: "0",
-                    right: "0",
-                    bottom: "0",
-                    zIndex: "9100",
-                    // 与共享模板 ToastWindow 的移动端遮罩同值，非自造色
-                    background: "rgba(0,0,0,0.5)",
-                    display: "none",
-                    // 拦下遮罩上的手势滚动，避免滚动穿透到背景编辑器
-                    touchAction: "none"
-                });
+                this._panelMask.hide();
                 // 防误触模板：位移超过阈值不判定为点击
                 const maskHandler = this._makeTouchHandler(() => this._dismissSheetLayers());
                 this._listen(this._panelMask, "touchstart", maskHandler.onTouchStart, { passive: true });
@@ -84,10 +72,10 @@ _syncMask(visible: boolean): void {
             try {
                 if (!this._panelMask) return;
                 if (visible) {
-                    this._panelMask.setCssStyles({display: "block"});
+                    this._panelMask.show();
                     this._raiseFloat(this._panelMask);
                 } else {
-                    this._panelMask.setCssStyles({display: "none"});
+                    this._panelMask.hide();
                 }
             } catch (e) {
                 this._log("error", "[SearchBar] _syncMask 失败:", e);
@@ -95,73 +83,22 @@ _syncMask(visible: boolean): void {
         }
 
 _applyPanelPresentation() {
-            const document = this.container.ownerDocument;
-            const window = document.defaultView;
-
             try {
                 if (!this._vaultSearchPanel) return;
                 this._bottomSheet = this._isSheetLayout();
-                if (this._bottomSheet) {
-                    this._vaultSearchPanel.setCssStyles({
-                        left: "12px",
-                        right: "12px",
-                        top: "auto",
-                        bottom: "16px",
-                        width: "auto",
-                        maxWidth: "none",
-                        maxHeight: Math.round(window.innerHeight * 0.7) + "px",
-                        borderRadius: "14px"
-                    });
-                    positionBottomSheet(this._vaultSearchPanel);
-                } else {
-                    // 桌面：显式复位底部定位残留，否则 top 与 bottom 同时生效会把面板拉高变形
-                    this._vaultSearchPanel.setCssStyles({
-                        left: "auto",
-                        right: "auto",
-                        top: "auto",
-                        bottom: "auto",
-                        width: "",
-                        maxWidth: "",
-                        maxHeight: "480px",
-                        borderRadius: "10px"
-                    });
-                }
+                this._vaultSearchPanel.toggleClass('is-sheet',this._bottomSheet);
+                if(this._bottomSheet)positionBottomSheet(this._vaultSearchPanel);
             } catch (e) {
                 this._log("error", "[SearchBar] _applyPanelPresentation 失败:", e);
             }
         }
 
 _applyScopeMenuPresentation() {
-            const document = this.container.ownerDocument;
-            const window = document.defaultView;
-
             try {
                 if (!this._scopeMenu) return;
                 this._bottomSheet = this._isSheetLayout();
-                if (this._bottomSheet) {
-                    this._scopeMenu.setCssStyles({
-                        left: "12px",
-                        right: "12px",
-                        top: "auto",
-                        bottom: "16px",
-                        width: "auto",
-                        minWidth: "0",
-                        maxHeight: Math.round(window.innerHeight * 0.7) + "px",
-                        borderRadius: "14px"
-                    });
-                    positionBottomSheet(this._scopeMenu);
-                } else {
-                    this._scopeMenu.setCssStyles({
-                        left: "auto",
-                        right: "auto",
-                        top: "auto",
-                        bottom: "auto",
-                        width: "",
-                        minWidth: "160px",
-                        maxHeight: "",
-                        borderRadius: "10px"
-                    });
-                }
+                this._scopeMenu.toggleClass('is-sheet',this._bottomSheet);
+                if(this._bottomSheet)positionBottomSheet(this._scopeMenu);
             } catch (e) {
                 this._log("error", "[SearchBar] _applyScopeMenuPresentation 失败:", e);
             }
@@ -171,8 +108,7 @@ _closePanel(opts: {restoreDropdown?: boolean} | undefined = undefined): void {
             try {
                 if (!this._vaultPanelOpen) return;
                 this._vaultPanelOpen = false;
-                if (this._vaultSearchPanel) this._vaultSearchPanel.setCssStyles({display: "none"});
-                this._applyPanelBtnStyle(false);
+                if (this._vaultSearchPanel) this._vaultSearchPanel.hide();
                 // 遮罩仅由仍在展开的浮层持有
                 if (!this._isScopeMenuOpen()) this._syncMask(false);
                 // 底部卡片下：面板内改动会即时重跑搜索，收起后把结果下拉还给用户
@@ -187,7 +123,7 @@ _closePanel(opts: {restoreDropdown?: boolean} | undefined = undefined): void {
 _closeScopeMenu() {
             try {
                 if (!this._scopeMenu) return;
-                this._scopeMenu.setCssStyles({display: "none"});
+                this._scopeMenu.hide();
                 if (!this._vaultPanelOpen) this._syncMask(false);
             } catch (e) {
                 this._log("error", "[SearchBar] _closeScopeMenu 失败:", e);
@@ -233,54 +169,19 @@ _modeConfig(): Record<import("../types.ts").SearchMode, {icon: string; placehold
         }
 
 _buildShell() {
-            const PILL_H = 48;
-            const BTN_SIZE = 40;
 
             this._wrap = this.container.createDiv({cls:'primecore-search-root'});
-            this._wrap.setCssStyles({
-                position: "relative",
-                width: "100%",
-                minHeight: PILL_H + "px",
-                margin: "8px 0",
-                fontFamily: "inherit"
-            });
 
             // 外层 flex 容器，无边框无背景
             // 移动端允许换行，避免按钮重叠
             this._pill = this._wrap.createDiv();
-            this._pill.setCssStyles({
-                display: "flex",
-                alignItems: "center",
-                minHeight: PILL_H + "px",
-                height: "auto",
-                background: "transparent",
-                border: "none",
-                padding: "0",
-                gap: "4px",
-                boxSizing: "border-box",
-                flexWrap: "nowrap"
-            });
+            this._pill.addClass('primecore-search-pill');
 
             // 左侧圆形模式按钮
             this._scopeBtn = createEl("button");
-            this._scopeBtn.setCssStyles({
-                flexShrink: "0",
-                width: BTN_SIZE + "px",
-                height: BTN_SIZE + "px",
-                borderRadius: "50%",
-                border: "1.5px solid color-mix(in srgb, var(--primecore-accent) 40%, transparent)",
-                background: "transparent",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "var(--primecore-accent)",
-                padding: "0",
-                transition: "background 0.15s",
-                touchAction: "manipulation"
-            });
+            this._scopeBtn.addClass('primecore-search-round');
             const scopeIconEl = this._scopeBtn.createSpan();
-            scopeIconEl.setCssStyles({ display: "inline-flex", alignItems: "center" });
+            scopeIconEl.addClass('primecore-inline-icon');
             // 用当前模式对应图标（初始为 global → compass）
             this._setIcon(scopeIconEl, 'compass', PILL_ICON_SIZE);
             this._pill.appendChild(this._scopeBtn);
@@ -288,86 +189,30 @@ _buildShell() {
             // 输入行收缩到剩余宽度，让手机上图标与输入框保持单行。
             // Shrink the input row into the remaining space to keep mobile controls on one line.
             this._inputRow = this._pill.createDiv();
-            this._inputRow.setCssStyles({
-                display: "flex",
-                alignItems: "center",
-                gap: "4px",
-                flex: "1 1 0",
-                minWidth: "0"
-            });
+            this._inputRow.addClass('primecore-input-row');
 
             // 输入框：本身是带圆角的"搜索框"，4px margin 与两侧按钮隔开
             this._input = createEl("input", { type: "text" });
-            this._input.setCssStyles({
-                flex: "1",
-                height: (PILL_H - 8) + "px",   // 比 pill 稍矮，视觉对称
-                margin: "0",
-                padding: "0 14px",
-                borderRadius: "999px",
-                border: "1.5px solid var(--background-modifier-border)",
-                background: "var(--background-secondary)",
-                color: "var(--text-normal)",
-                fontSize: "14px",
-                fontFamily: "inherit",
-                outline: "none",
-                minWidth: "0",
-                transition: "border-color 0.2s",
-                boxSizing: "border-box"
-            });
+            this._input.addClass('primecore-search-input');
             this._input.placeholder = this._modeConfig()[this._mode].placeholder;
             this._inputRow.appendChild(this._input);
 
             // 右侧圆形搜索按钮
             this._goBtn = createEl("button");
-            this._goBtn.setCssStyles({
-                flexShrink: "0",
-                width: BTN_SIZE + "px",
-                height: BTN_SIZE + "px",
-                borderRadius: "50%",
-                border: "1.5px solid color-mix(in srgb, var(--primecore-accent) 40%, transparent)",
-                background: "transparent",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                color: "var(--primecore-accent)",
-                padding: "0",
-                transition: "background 0.15s",
-                touchAction: "manipulation"
-            });
+            this._goBtn.addClass('primecore-search-round');
             const goIconEl = this._goBtn.createSpan();
-            goIconEl.setCssStyles({ display: "inline-flex", alignItems: "center" });
+            goIconEl.addClass('primecore-inline-icon');
             this._setIcon(goIconEl, "search", PILL_ICON_SIZE);
 
             // 搜索选项保留当前预设图标，名称通过无障碍标签与悬停提示提供。
             // Keep the preset icon; expose its name through the accessible label and tooltip.
             this._contentToggleBtn = createEl("button");
-            this._contentToggleBtn.setCssStyles({
-                flexShrink: "0",
-                height: BTN_SIZE + "px",
-                minWidth: BTN_SIZE + "px",
-                border: "1.5px solid color-mix(in srgb, var(--primecore-accent) 25%, transparent)",
-                background: "transparent",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "5px",
-                fontSize: "12px",
-                whiteSpace: "nowrap",
-                transition: "background 0.15s, color 0.15s, border-color 0.15s",
-                touchAction: "manipulation"
-            });
             this._contentToggleBtn.addClass('primecore-search-options');
             const contentToggleIconEl = this._contentToggleBtn.createSpan();
-            contentToggleIconEl.setCssStyles({ display: "inline-flex", alignItems: "center", pointerEvents: "none", flexShrink: "0" });
+            contentToggleIconEl.addClass('primecore-options-icon');
             this._setIcon(contentToggleIconEl, "radar", PILL_ICON_SIZE);
             this._contentToggleIconEl = contentToggleIconEl;  // 供预设图标更新使用
             const contentToggleLabelEl = this._contentToggleBtn.createSpan({cls:'primecore-search-options-label',text:"搜索选项"});
-            contentToggleLabelEl.setCssStyles({
-                pointerEvents: "none", lineHeight: "1", minWidth: "0",
-                overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap"
-            });
             this._contentToggleLabelEl = contentToggleLabelEl;  // 保留引用供预设名更新
             // 插入 input 左侧（scopeBtn 右侧）
             // 选项按钮插到「输入行」之前（DOM 顺序：模式 / 选项 / [输入 搜索 清除]）
@@ -377,44 +222,12 @@ _buildShell() {
 
             // 清除按钮：goBtn 右侧，有内容时出现，点击清空搜索词
             this._clearBtn = this._inputRow.createEl("button");
-            this._clearBtn.setCssStyles({
-                flexShrink: "0",
-                display: "none",
-                alignItems: "center",
-                justifyContent: "center",
-                width: BTN_SIZE + "px",
-                height: BTN_SIZE + "px",
-                borderRadius: "50%",
-                border: "none",
-                background: "transparent",
-                color: "color-mix(in srgb, var(--primecore-accent) 55%, transparent)",
-                cursor: "pointer",
-                padding: "0",
-                touchAction: "manipulation",
-                transition: "color 0.15s, background 0.15s"
-            });
+            this._clearBtn.addClass('primecore-search-clear');
+            this._clearBtn.hide();
             this._clearBtn.setAttribute("aria-label", "清除搜索词");
             const clearIconEl = this._clearBtn.createSpan();
-            clearIconEl.setCssStyles({ display: "inline-flex", alignItems: "center", pointerEvents: "none" });
+            clearIconEl.addClass('primecore-button-icon');
             this._setIcon(clearIconEl, "x", 15);
-            [this._scopeBtn, this._goBtn, this._contentToggleBtn, this._clearBtn]
-                .forEach(button => this._setSearchButtonBackground(button));
-
-            // 聚焦与失焦只更新边框，背景始终使用同一主题变量。
-            // Focus changes only the border; the input keeps its theme background.
-            this._listen(this._input, "focus", () => this._syncInputBorder());
-            this._listen(this._input, "blur", () => this._syncInputBorder());
-
-            // 按钮背景跟随主题变量，悬停使用次级背景。
-            // Theme variables keep resting and hover backgrounds in sync with the current theme.
-            [this._scopeBtn, this._goBtn].forEach(btn => {
-                this._listen(btn, "mouseenter", () => {
-                    this._setSearchButtonBackground(btn, true);
-                });
-                this._listen(btn, "mouseleave", () => {
-                    this._setSearchButtonBackground(btn);
-                });
-            });
         }
 
 _buildDropdown() {
@@ -423,17 +236,9 @@ _buildDropdown() {
             // 挂到 body，脱离 overflow 裁剪链；data-sb-float 用于下次渲染时批量清除
             this._dropdown = (this.presentation==='page'?this._wrap:document.body).createDiv({cls:'primecore-results'});
             if(this.presentation!=='page')this._dropdown.setAttribute('data-sb-float','1');
-            this._dropdown.setCssStyles({
-                position: "fixed", zIndex: "9100",
-                background: "var(--background-primary)",
-                border: "1px solid var(--background-modifier-border)",
-                borderRadius: "12px",
-                boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
-                display: "none", overflow: "hidden", minWidth: "240px"
-            });
+            this._dropdown.hide();
             if(this.presentation==='page') {
                 this._wrap.addClass('primecore-search-page');this._dropdown.addClass('primecore-results-inline');
-                this._dropdown.setCssStyles({position:'relative',zIndex:'auto',boxShadow:'none',minWidth:'0'});
             }
             this._listen(this._dropdown, "pointerdown", () => {if(this.presentation!=='page')this._raiseFloat(this._dropdown);}, { passive: true });
             // 结果/历史下拉内的触摸手势先收起输入法（见 _guardLayerKeyboard）
@@ -444,32 +249,12 @@ _buildDropdown() {
             // Universal top bar (occupies layout space; does not scroll with the content). Left = context,
             // right = actions. The left side is rebuilt on every render by _prepBar().
             const _dropTopBar = this._dropdown.createDiv({cls:'primecore-results-toolbar'});
-            _dropTopBar.setCssStyles({
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: "8px",
-                // 左右 14px 与下方列表行（7px 14px）对齐，视觉上同一条竖线
-                padding: "5px 14px",
-                flexShrink: "0",
-                // 窄屏放不下时水平滚动（原先左区 overflow:hidden 会把日期导航裁掉）
-                overflowX: "auto",
-                background: "var(--background-primary)",
-                borderBottom: "1px solid var(--background-modifier-border)"
-            });
             // 左区（上下文，渲染时重建）；不收缩，让顶栏整体溢出并可横向滚动
             const _barLeft = _dropTopBar.createDiv();
-            _barLeft.setCssStyles({
-                display: "flex", alignItems: "center",
-                minWidth: "0"
-            });
+            _barLeft.addClass('primecore-toolbar-context');
             this._barLeft = _barLeft;
-            _barLeft.setCssStyles({flex:"1 1 auto",overflowX:"auto",flexWrap:"nowrap"});
             // 右区（操作按钮，常驻节点，仅切换显隐）
             const _dropCornerBtnRow = _dropTopBar.createDiv({cls:'primecore-result-actions'});
-            _dropCornerBtnRow.setCssStyles({
-                display: "flex", alignItems: "center", gap: "4px", flexShrink: "0"
-            });
 
             const temporary=_dropCornerBtnRow.createEl('label',{cls:'primecore-temporary-control',attr:{title:'开启后仅对当前搜索栏生效；关闭时将当前来源与元素选择保存为永久设置'}});
             temporary.createSpan({text:'临时生效设定'});
@@ -484,47 +269,32 @@ _buildDropdown() {
             const _contentExpandBtn = this._mkNavBtn('unfold-vertical', 13);
             _contentExpandBtn.title = '展开全部内容匹配';
             _contentExpandBtn.setAttribute('aria-label', '展开全部内容匹配');
-            _contentExpandBtn.setCssStyles({display: 'none'});
+            _contentExpandBtn.hide();
             this._listen(_contentExpandBtn, 'click', (event) => { event.stopPropagation(); this._toggleAllContentHits(); });
             _dropCornerBtnRow.appendChild(_contentExpandBtn);
             this._contentExpandBtn = _contentExpandBtn;
 
             // 清除当前页历史按钮
             const _clearHistoryBtn = _dropCornerBtnRow.createEl("button");
-            _clearHistoryBtn.setCssStyles({
-                width: "24px", height: "24px", borderRadius: "6px", border: "none",
-                background: "transparent", cursor: "pointer", padding: "0",
-                display: "none", alignItems: "center", justifyContent: "center",
-                transition: "background 0.1s", color: "var(--text-muted)"
-            });
+            _clearHistoryBtn.addClass('primecore-toolbar-action');
+            _clearHistoryBtn.hide();
             const _clearHistoryIconSpan = _clearHistoryBtn.createSpan();
-            _clearHistoryIconSpan.setCssStyles({ display: "inline-flex", alignItems: "center", pointerEvents: "none" });
+            _clearHistoryIconSpan.addClass('primecore-button-icon');
             this._setIcon(_clearHistoryIconSpan, "trash-2", 13);
             _clearHistoryBtn.title = "清除当前页历史记录";
-            this._listen(_clearHistoryBtn, "mouseenter", () => { _clearHistoryBtn.setCssStyles({background: "var(--background-modifier-hover)"}); });
-            this._listen(_clearHistoryBtn, "mouseleave", () => { _clearHistoryBtn.setCssStyles({background: "transparent"}); });
             this._clearHistoryBtn = _clearHistoryBtn;
 
             // Obsidian 搜索按钮
             const _cornerBtnEl = _dropCornerBtnRow.createEl("button");
-            _cornerBtnEl.setCssStyles({
-                width: "24px", height: "24px", borderRadius: "6px", border: "none",
-                background: "transparent", cursor: "pointer", padding: "0",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                transition: "background 0.1s", color: "var(--text-muted)"
-            });
+            _cornerBtnEl.addClass('primecore-toolbar-action');
             const _cornerIconSpan = _cornerBtnEl.createSpan();
-            _cornerIconSpan.setCssStyles({ display: "inline-flex", alignItems: "center", pointerEvents: "none" });
+            _cornerIconSpan.addClass('primecore-button-icon');
             this._setIcon(_cornerIconSpan, "maximize-2", 13);
             _cornerBtnEl.addClass('primecore-hover-action');
             _cornerBtnEl.createSpan({cls:'primecore-action-label',text:'在搜索页打开'});
             _cornerBtnEl.addClass("primecore-open-results-page");
-            _cornerBtnEl.setCssStyles({width: "auto"});
-            _cornerBtnEl.setCssStyles({gap: "4px"});
             _cornerBtnEl.title = "在搜索页打开";
             _cornerBtnEl.setAttribute("aria-label","在搜索页打开");
-            this._listen(_cornerBtnEl, "mouseenter", () => { _cornerBtnEl.setCssStyles({background: "var(--background-modifier-hover)"}); });
-            this._listen(_cornerBtnEl, "mouseleave", () => { _cornerBtnEl.setCssStyles({background: "transparent"}); });
             const cornerBtnHandler = this._makeTouchHandler((e) => { e.stopPropagation(); this._openResultsPage(); });
             this._listen(_cornerBtnEl, "touchstart", cornerBtnHandler.onTouchStart, { passive: true });
             this._listen(_cornerBtnEl, "touchend", (e) => { e.stopPropagation(); cornerBtnHandler.onTouchEnd(e); });
@@ -533,6 +303,5 @@ _buildDropdown() {
 
             // 内部可滚动容器
             this._dropdownInner = this._dropdown.createDiv({cls:'primecore-results-body',attr:{id:'primecore-results-'+crypto.randomUUID()}});
-            this._dropdownInner.setCssStyles({overflowY:'auto',maxHeight:this.presentation==='page'?'none':'400px'});
         }
 };

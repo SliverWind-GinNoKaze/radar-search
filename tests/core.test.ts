@@ -61,7 +61,7 @@ test('all matching tag files use the shared pager and stale searches discard par
   expect(items.every(item=>item.label.startsWith('Note ')&&item.sub==='正文 1'&&item.tagList?.join()==='#work'&&item.hits?.length===1&&item.terms?.join()==='#work')).toBe(true);
   expect(textReads).toBe(25);
   items[24].action();expect(opened).toEqual([]);expect(matched[0].path).toBe('Note-24.md');
-  const element=()=>({setCssStyles(){},createDiv(){return element();},createSpan(){return element();},createEl(){return element();},appendText(){},empty(){},setAttribute(){}});
+  const element=()=>({addClass(){},removeClass(){},toggleClass(){},hide(){},show(){},toggle(){},setCssStyles(){},createDiv(){return element();},createSpan(){return element();},createEl(){return element();},appendText(){},empty(){},setAttribute(){}});
   let pager;
   const results=Object.assign(new (withResults(FakeBase))(),{
     _syncMarkdownResultMenu(){},_createRichPreview:()=>({render(){}}),removeChild(){},_resultToolView:'results',_dropdownInner:element(),_groupPages:new Map(),_dropdownPageSize:10,_vaultSortMode:'relevance',
@@ -120,7 +120,7 @@ test('command results include all visible and hidden matches and preserve execut
   expect(executed).toEqual([['hidden','Search']]);expect(copied).toEqual(['hidden']);
 
   const {withResults}=await import('../src/ui/results.ts');
-  const element=()=>({setCssStyles(){},createDiv(){return element();},createSpan(){return element();},createEl(){return element();},appendText(){},empty(){},setAttribute(){}});
+  const element=()=>({addClass(){},removeClass(){},toggleClass(){},hide(){},show(){},toggle(){},setCssStyles(){},createDiv(){return element();},createSpan(){return element();},createEl(){return element();},appendText(){},empty(){},setAttribute(){}});
   let pager;
   const rendered=[];
   const results=Object.assign(new (withResults(FakeBase))(),{
@@ -262,7 +262,7 @@ test('disposing during an incremental read cannot restore or mutate a released i
 
 test('changing page size keeps non-selected result groups and resets stale page numbers',async()=>{
   const {withResults}=await import('../src/ui/results.ts');
-  const element=()=>({setCssStyles(){},createDiv(){return element();},createSpan(){return element();},createEl(){return element();},appendText(){},empty(){},setAttribute(){}});
+  const element=()=>({addClass(){},removeClass(){},toggleClass(){},hide(){},show(){},toggle(){},setCssStyles(){},createDiv(){return element();},createSpan(){return element();},createEl(){return element();},appendText(){},empty(){},setAttribute(){}});
   const groups=[{title:'Vault 文件',items:Array.from({length:6},(_,i)=>({label:`File ${i}`,action(){}}))},{title:'标签匹配',items:[{label:'Tagged note',action(){}}]}];
   let pager;
   const fixture=Object.assign(new (withResults(FakeBase))(),{
@@ -513,7 +513,7 @@ test('clearing a visible history page preserves hidden modes, other pages and co
 test('history clear button receives only its visible page and deleting one row retains timestamp peers',async()=>{
  const {withHistory}=await import('../src/history/history-behavior.ts');
  const buttons:Array<{click?:(event:{stopPropagation():void})=>void}>=[];
- const node=()=>({click:(_event:{stopPropagation():void})=>{},setCssStyles(){},setAttribute(){},empty(){},createDiv:()=>node(),createSpan:()=>node(),createEl:(tag:string)=>{const value=node();if(tag==='button')buttons.push(value);return value;}});
+ const node=()=>({click:(_event:{stopPropagation():void})=>{},addClass(){},removeClass(){},toggleClass(){},hide(){},show(){},toggle(){},setCssStyles(){},setAttribute(){},empty(){},createDiv:()=>node(),createSpan:()=>node(),createEl:(tag:string)=>{const value=node();if(tag==='button')buttons.push(value);return value;}});
  const records=Array.from({length:5},(_,i)=>({q:'query-'+i,mode:'vault' as const,ts:100}));
  let clear:()=>Promise<void>,selected:unknown,remaining:unknown;
  const bar=Object.assign(new (withHistory(FakeBase))(),{
@@ -543,7 +543,7 @@ test('recent page removal preserves filtered records and newer openings of the s
 test('date-filtered recent clear acts on the visible page rather than the whole date',async()=>{
  const {withHistory}=await import('../src/history/history-behavior.ts');
  const records=Array.from({length:5},(_,i)=>({path:`Note-${i}.md`,ts:new Date(2026,10,25,12,0,i).getTime()}));
- const node=()=>({setCssStyles(){},setAttribute(){},querySelector:()=>null,empty(){},createDiv:()=>node(),createSpan:()=>node(),createEl:()=>node()});
+ const node=()=>({addClass(){},removeClass(){},toggleClass(){},hide(){},show(){},toggle(){},setCssStyles(){},setAttribute(){},querySelector:()=>null,empty(){},createDiv:()=>node(),createSpan:()=>node(),createEl:()=>node()});
  let clear:()=>Promise<void>,selected:unknown;
  const bar=Object.assign(new (withHistory(FakeBase))(),{
   _input:{value:''},_resultToolView:'results',_historyPageSize:2,_showAllRecent:false,_dropdownInner:node(),cfg:{recentTypeFilter:[],recentFileTypes:[]},
